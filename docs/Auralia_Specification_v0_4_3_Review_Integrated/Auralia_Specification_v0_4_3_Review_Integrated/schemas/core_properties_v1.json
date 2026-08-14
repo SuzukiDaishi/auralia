@@ -1,0 +1,459 @@
+{
+  "schema": 1,
+  "properties": [
+    {
+      "id": 1,
+      "name": "GainDb",
+      "value_type": "f32",
+      "unit": "db",
+      "static_default": 0.0,
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "AdditiveDb",
+      "min": -120,
+      "max": 24,
+      "clamp": "Clamp",
+      "snapshot_allowed": true,
+      "binding_target_allowed": true,
+      "sample_ramp_supported": true,
+      "live_tunable": true
+    },
+    {
+      "id": 2,
+      "name": "PitchSemitone",
+      "value_type": "f32",
+      "unit": "st",
+      "static_default": 0.0,
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "AdditiveSemitone",
+      "min": -96,
+      "max": 96,
+      "clamp": "Clamp",
+      "snapshot_allowed": true,
+      "binding_target_allowed": true,
+      "sample_ramp_supported": true,
+      "live_tunable": true
+    },
+    {
+      "id": 3,
+      "name": "PitchRandomMin",
+      "value_type": "f32",
+      "unit": "st",
+      "static_default": 0.0,
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "CompileOnly",
+      "min": -48,
+      "max": 48,
+      "clamp": "Clamp",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false
+    },
+    {
+      "id": 4,
+      "name": "PitchRandomMax",
+      "value_type": "f32",
+      "unit": "st",
+      "static_default": 0.0,
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "CompileOnly",
+      "min": -48,
+      "max": 48,
+      "clamp": "Clamp",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false
+    },
+    {
+      "id": 5,
+      "name": "Priority",
+      "value_type": "u32",
+      "unit": null,
+      "static_default": 50,
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "PriorityInteger",
+      "min": 0,
+      "max": 255,
+      "clamp": "Clamp",
+      "snapshot_allowed": false,
+      "binding_target_allowed": true,
+      "sample_ramp_supported": false,
+      "live_tunable": true
+    },
+    {
+      "id": 6,
+      "name": "VirtualizationMode",
+      "value_type": "enum",
+      "unit": null,
+      "static_default": "Auto",
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "ReplaceEnum",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false,
+      "enum_values": [
+        "Auto",
+        "Advance",
+        "RestartOnPhysical",
+        "PauseTimeline",
+        "Kill"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "VirtualizationThresholdDb",
+      "value_type": "f32",
+      "unit": "db",
+      "static_default": -60.0,
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "AdditiveDb",
+      "min": -120,
+      "max": 0,
+      "clamp": "Clamp",
+      "snapshot_allowed": false,
+      "binding_target_allowed": true,
+      "sample_ramp_supported": false,
+      "live_tunable": true
+    },
+    {
+      "id": 8,
+      "name": "OutputBus",
+      "value_type": "ResourceId",
+      "unit": null,
+      "static_default": "Master",
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "ReplaceResource",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false
+    },
+    {
+      "id": 9,
+      "name": "MediaResidency",
+      "value_type": "enum",
+      "unit": null,
+      "static_default": "Auto",
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object",
+        "Profile"
+      ],
+      "profile_override_allowed": true,
+      "composition_rule": "CompileOnly",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false,
+      "enum_values": [
+        "Auto",
+        "Resident",
+        "Stream",
+        "Prefetch"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "MediaPrefetchTime",
+      "value_type": "TimeTick",
+      "unit": "time",
+      "static_default": 500000000,
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object",
+        "Profile"
+      ],
+      "profile_override_allowed": true,
+      "composition_rule": "CompileOnly",
+      "min": 0,
+      "max": null,
+      "clamp": "Clamp",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false
+    },
+    {
+      "id": 11,
+      "name": "VoiceLimit",
+      "value_type": "u32",
+      "unit": null,
+      "static_default": 0,
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "CompileOnly",
+      "min": 0,
+      "max": 65535,
+      "clamp": "Clamp",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false
+    },
+    {
+      "id": 12,
+      "name": "VoiceLimitScope",
+      "value_type": "enum",
+      "unit": null,
+      "static_default": "Object",
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "CompileOnly",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false,
+      "enum_values": [
+        "Object",
+        "PerAudioScope",
+        "Global"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "VoiceLimitPolicy",
+      "value_type": "enum",
+      "unit": null,
+      "static_default": "StopLowestPriority",
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "CompileOnly",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false,
+      "enum_values": [
+        "RejectNew",
+        "StopOldest",
+        "StopQuietest",
+        "StopLowestPriority",
+        "VirtualizeVictim",
+        "VirtualizeNew"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "SpatialMode",
+      "value_type": "enum",
+      "unit": null,
+      "static_default": "TwoD",
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "ReplaceEnum",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": true,
+      "sample_ramp_supported": false,
+      "live_tunable": true,
+      "enum_values": [
+        "TwoD",
+        "ThreeD"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "AttenuationResource",
+      "value_type": "ResourceId",
+      "unit": null,
+      "static_default": null,
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "ReplaceResource",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": true
+    },
+    {
+      "id": 16,
+      "name": "DopplerScale",
+      "value_type": "f32",
+      "unit": "ratio",
+      "static_default": 1.0,
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "MultiplicativeRatio",
+      "min": 0,
+      "max": 4,
+      "clamp": "Clamp",
+      "snapshot_allowed": true,
+      "binding_target_allowed": true,
+      "sample_ramp_supported": true,
+      "live_tunable": true
+    },
+    {
+      "id": 17,
+      "name": "CategoryMembership",
+      "value_type": "ResourceIdList",
+      "unit": null,
+      "static_default": [],
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "ReplaceList",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false
+    },
+    {
+      "id": 18,
+      "name": "StreamingStarvationPolicy",
+      "value_type": "enum",
+      "unit": null,
+      "static_default": "Auto",
+      "allowed_static_scopes": [
+        "Project",
+        "Folder",
+        "Object",
+        "Profile"
+      ],
+      "profile_override_allowed": true,
+      "composition_rule": "CompileOnly",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false,
+      "enum_values": [
+        "Auto",
+        "StopVoice",
+        "PauseLocalTimeline",
+        "AdvanceTransportSilence"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "LoopMode",
+      "value_type": "enum",
+      "unit": null,
+      "static_default": "None",
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "CompileOnly",
+      "min": null,
+      "max": null,
+      "clamp": "None",
+      "snapshot_allowed": false,
+      "binding_target_allowed": false,
+      "sample_ramp_supported": false,
+      "live_tunable": false,
+      "enum_values": [
+        "None",
+        "Forward"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "ScatterMaxSimultaneous",
+      "value_type": "u32",
+      "unit": null,
+      "static_default": 8,
+      "allowed_static_scopes": [
+        "Folder",
+        "Object"
+      ],
+      "profile_override_allowed": false,
+      "composition_rule": "CompileOnly",
+      "min": 1,
+      "max": 65535,
+      "clamp": "Clamp",
+      "snapshot_allowed": false,
+      "binding_target_allowed": true,
+      "sample_ramp_supported": false,
+      "live_tunable": false
+    }
+  ]
+}

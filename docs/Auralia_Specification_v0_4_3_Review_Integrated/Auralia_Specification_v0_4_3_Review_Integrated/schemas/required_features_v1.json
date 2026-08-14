@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "features": [
+    {
+      "id": 1,
+      "name": "CORE_AUDIO_IR_V1",
+      "class": "core"
+    },
+    {
+      "id": 2,
+      "name": "STREAMING_V1",
+      "class": "core"
+    },
+    {
+      "id": 3,
+      "name": "OPUS_OGG",
+      "class": "core"
+    },
+    {
+      "id": 4,
+      "name": "WASM_PROCESSING_ABI_V1",
+      "class": "core"
+    },
+    {
+      "id": 5,
+      "name": "BASIC_SPATIAL_V1",
+      "class": "core"
+    },
+    {
+      "id": 6,
+      "name": "PRESENTATION_V1",
+      "class": "core"
+    },
+    {
+      "id": 100,
+      "name": "CODEC_VORBIS",
+      "class": "optional"
+    },
+    {
+      "id": 101,
+      "name": "CODEC_FLAC",
+      "class": "optional"
+    },
+    {
+      "id": 102,
+      "name": "CODEC_PCM_S24",
+      "class": "optional"
+    },
+    {
+      "id": 200,
+      "name": "LOCALIZATION_V1",
+      "class": "production_extension"
+    },
+    {
+      "id": 201,
+      "name": "PATCH_OVERLAY_V1",
+      "class": "production_extension"
+    },
+    {
+      "id": 202,
+      "name": "SCATTER_V1",
+      "class": "production_extension"
+    },
+    {
+      "id": 203,
+      "name": "INTERACTIVE_MUSIC_TRANSITIONS_V1",
+      "class": "production_extension"
+    }
+  ]
+}

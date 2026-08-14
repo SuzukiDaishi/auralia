@@ -1,0 +1,3713 @@
+{
+  "contracts": {
+    "AutomationSessionFile": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "expires_at": {
+          "type": "string"
+        },
+        "issued_at": {
+          "type": "string"
+        },
+        "pid": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "plugin_ui_origin": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "url",
+        "plugin_ui_origin",
+        "token",
+        "pid",
+        "issued_at",
+        "expires_at"
+      ],
+      "title": "AutomationSessionFile",
+      "type": "object"
+    },
+    "BuildJob": {
+      "$defs": {
+        "ArtifactEvidence": {
+          "properties": {
+            "bank_id": {
+              "type": "string"
+            },
+            "bank_name": {
+              "type": "string"
+            },
+            "build_diff": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "build_profile": {
+              "type": "string"
+            },
+            "build_target": {
+              "type": "string"
+            },
+            "default_entry": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exports": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "patchability": {
+              "type": "string"
+            },
+            "presentation_table": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resources": {
+              "items": {
+                "$ref": "#/$defs/ArtifactResourceEvidence"
+              },
+              "type": "array"
+            },
+            "self_playable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "bank_id",
+            "bank_name",
+            "build_target",
+            "build_profile",
+            "exports",
+            "resources",
+            "self_playable",
+            "patchability",
+            "build_diff"
+          ],
+          "type": "object"
+        },
+        "ArtifactResourceEvidence": {
+          "properties": {
+            "decoded_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "resource_type": {
+              "type": "string"
+            },
+            "stored_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "why_included": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "resource_type",
+            "stored_bytes",
+            "decoded_bytes",
+            "why_included"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "artifact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifact_bytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "artifact_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bank": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cancel_requested": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "input_revision": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "output": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile": {
+          "type": "string"
+        },
+        "progress": {
+          "format": "float",
+          "type": "number"
+        },
+        "resource_count": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "profile",
+        "progress",
+        "message",
+        "cancel_requested",
+        "input_revision"
+      ],
+      "title": "BuildJob",
+      "type": "object"
+    },
+    "BuildRequest": {
+      "$defs": {
+        "RevisionVector": {
+          "properties": {
+            "asset_catalog": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "authoring": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "build_input": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "preview_generation": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authoring",
+            "asset_catalog",
+            "build_input",
+            "preview_generation"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "bank": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_revisions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RevisionVector"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "BuildRequest",
+      "type": "object"
+    },
+    "CommandResult": {
+      "$defs": {
+        "ArtifactEvidence": {
+          "properties": {
+            "bank_id": {
+              "type": "string"
+            },
+            "bank_name": {
+              "type": "string"
+            },
+            "build_diff": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "build_profile": {
+              "type": "string"
+            },
+            "build_target": {
+              "type": "string"
+            },
+            "default_entry": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exports": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "patchability": {
+              "type": "string"
+            },
+            "presentation_table": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resources": {
+              "items": {
+                "$ref": "#/$defs/ArtifactResourceEvidence"
+              },
+              "type": "array"
+            },
+            "self_playable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "bank_id",
+            "bank_name",
+            "build_target",
+            "build_profile",
+            "exports",
+            "resources",
+            "self_playable",
+            "patchability",
+            "build_diff"
+          ],
+          "type": "object"
+        },
+        "ArtifactResourceEvidence": {
+          "properties": {
+            "decoded_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "resource_type": {
+              "type": "string"
+            },
+            "stored_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "why_included": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "resource_type",
+            "stored_bytes",
+            "decoded_bytes",
+            "why_included"
+          ],
+          "type": "object"
+        },
+        "BuildJob": {
+          "properties": {
+            "artifact": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ArtifactEvidence"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "artifact_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "artifact_sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bank": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cancel_requested": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "input_revision": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            },
+            "output": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "profile": {
+              "type": "string"
+            },
+            "progress": {
+              "format": "float",
+              "type": "number"
+            },
+            "resource_count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "status",
+            "profile",
+            "progress",
+            "message",
+            "cancel_requested",
+            "input_revision"
+          ],
+          "type": "object"
+        },
+        "CapabilityDescriptor": {
+          "properties": {
+            "backend_contract": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "disabled_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spec_reference": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "spec_reference"
+          ],
+          "type": "object"
+        },
+        "EditorSnapshot": {
+          "properties": {
+            "api_version": {
+              "type": "string"
+            },
+            "build_jobs": {
+              "items": {
+                "$ref": "#/$defs/BuildJob"
+              },
+              "type": "array"
+            },
+            "capabilities": {
+              "additionalProperties": {
+                "$ref": "#/$defs/CapabilityDescriptor"
+              },
+              "type": "object"
+            },
+            "diagnostics": {
+              "items": {
+                "$ref": "#/$defs/LspDiagnostic"
+              },
+              "type": "array"
+            },
+            "feature_status": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "localization": {
+              "items": {
+                "$ref": "#/$defs/LocalizationDescriptor"
+              },
+              "type": "array"
+            },
+            "midi_document": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "midi_notes": {
+              "items": {
+                "$ref": "#/$defs/MidiNote"
+              },
+              "type": "array"
+            },
+            "p4_available": {
+              "type": "boolean"
+            },
+            "pending_work_units": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "plugins": {
+              "items": {
+                "$ref": "#/$defs/PluginDescriptor"
+              },
+              "type": "array"
+            },
+            "preview": {
+              "$ref": "#/$defs/PreviewState"
+            },
+            "profiler": {
+              "$ref": "#/$defs/ProfilerFrame"
+            },
+            "project_name": {
+              "type": "string"
+            },
+            "project_root": {
+              "type": "string"
+            },
+            "properties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "resources": {
+              "items": {
+                "$ref": "#/$defs/ResourceSummary"
+              },
+              "type": "array"
+            },
+            "revisions": {
+              "$ref": "#/$defs/RevisionVector"
+            },
+            "selected_resource": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "theme": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "api_version",
+            "project_name",
+            "project_root",
+            "revisions",
+            "theme",
+            "resources",
+            "diagnostics",
+            "plugins",
+            "midi_notes",
+            "localization",
+            "properties",
+            "preview",
+            "profiler",
+            "build_jobs",
+            "p4_available",
+            "pending_work_units",
+            "feature_status",
+            "capabilities"
+          ],
+          "type": "object"
+        },
+        "LocalizationDescriptor": {
+          "properties": {
+            "entries": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "fallback": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "locale": {
+              "type": "string"
+            },
+            "resource_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "locale",
+            "entries"
+          ],
+          "type": "object"
+        },
+        "LspDiagnostic": {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "location": {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "location"
+          ],
+          "type": "object"
+        },
+        "MidiNote": {
+          "properties": {
+            "channel": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "duration_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "key": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "velocity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "start_tick",
+            "duration_tick",
+            "channel",
+            "key",
+            "velocity"
+          ],
+          "type": "object"
+        },
+        "PluginDescriptor": {
+          "properties": {
+            "file_count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "has_ui": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string"
+            },
+            "module_sha256": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "parameter_diagnostic": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parameters": {
+              "items": {
+                "$ref": "#/$defs/PluginParameterDescriptor"
+              },
+              "type": "array"
+            },
+            "ui_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "vendor": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "vendor",
+            "version",
+            "license",
+            "kind",
+            "has_ui",
+            "file_count",
+            "module_sha256",
+            "parameters"
+          ],
+          "type": "object"
+        },
+        "PluginParameterDescriptor": {
+          "properties": {
+            "default": {
+              "format": "double",
+              "type": "number"
+            },
+            "id": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "max": {
+              "format": "double",
+              "type": "number"
+            },
+            "min": {
+              "format": "double",
+              "type": "number"
+            },
+            "module": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "module",
+            "min",
+            "max",
+            "default"
+          ],
+          "type": "object"
+        },
+        "PreviewState": {
+          "properties": {
+            "audition_mode": {
+              "type": "string"
+            },
+            "context": {
+              "type": "string"
+            },
+            "device_state": {
+              "type": "string"
+            },
+            "duration_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "generation": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "loop_enabled": {
+              "type": "boolean"
+            },
+            "loop_end_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "loop_start_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "no_audio": {
+              "type": "boolean"
+            },
+            "playing": {
+              "type": "boolean"
+            },
+            "position_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "stale": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "playing",
+            "position_samples",
+            "audition_mode",
+            "context",
+            "no_audio",
+            "device_state",
+            "generation",
+            "stale",
+            "loop_enabled",
+            "loop_start_samples",
+            "loop_end_samples"
+          ],
+          "type": "object"
+        },
+        "ProfilerFrame": {
+          "properties": {
+            "cpu_percent": {
+              "format": "float",
+              "type": "number"
+            },
+            "master_peak_db": {
+              "format": "float",
+              "type": "number"
+            },
+            "physical_voices": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sequence": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "voices": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "xruns": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sequence",
+            "cpu_percent",
+            "voices",
+            "physical_voices",
+            "xruns",
+            "master_peak_db"
+          ],
+          "type": "object"
+        },
+        "ResourceSummary": {
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/$defs/ResourceSummary"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "path",
+            "children"
+          ],
+          "type": "object"
+        },
+        "RevisionVector": {
+          "properties": {
+            "asset_catalog": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "authoring": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "build_input": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "preview_generation": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authoring",
+            "asset_catalog",
+            "build_input",
+            "preview_generation"
+          ],
+          "type": "object"
+        },
+        "SemanticSourceDiff": {
+          "properties": {
+            "after": {
+              "type": "string"
+            },
+            "before": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "before",
+            "after"
+          ],
+          "type": "object"
+        },
+        "SourceLocation": {
+          "properties": {
+            "end": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "path": {
+              "type": "string"
+            },
+            "start": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "path",
+            "start",
+            "end"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "affected_work_units": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "command_id": {
+          "type": "string"
+        },
+        "diagnostics": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "preview_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preview_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revisions": {
+          "$ref": "#/$defs/RevisionVector"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/EditorSnapshot"
+        },
+        "source_diffs": {
+          "items": {
+            "$ref": "#/$defs/SemanticSourceDiff"
+          },
+          "type": "array"
+        },
+        "touched_hashes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "command_id",
+        "accepted",
+        "preview",
+        "revisions",
+        "affected_work_units",
+        "diagnostics",
+        "touched_hashes",
+        "source_diffs",
+        "snapshot"
+      ],
+      "title": "CommandResult",
+      "type": "object"
+    },
+    "CreateProjectRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "parent",
+        "name"
+      ],
+      "title": "CreateProjectRequest",
+      "type": "object"
+    },
+    "EditorCommand": {
+      "$defs": {
+        "MidiNote": {
+          "properties": {
+            "channel": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "duration_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "key": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "velocity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "start_tick",
+            "duration_tick",
+            "channel",
+            "key",
+            "velocity"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "oneOf": [
+        {
+          "properties": {
+            "resource_id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "select_resource",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "resource_id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "property": {
+              "type": "string"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "set_property",
+              "type": "string"
+            },
+            "value": true
+          },
+          "required": [
+            "type",
+            "resource_id",
+            "property",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "properties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "set_properties",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "resource_id",
+            "properties"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "note": {
+              "$ref": "#/$defs/MidiNote"
+            },
+            "type": {
+              "const": "add_midi_note",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "note"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "key": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "note_id": {
+              "type": "string"
+            },
+            "start_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "move_midi_note",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "note_id",
+            "start_tick",
+            "key"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "duration_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "note_id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "resize_midi_note",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "note_id",
+            "duration_tick"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "note_id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "delete_midi_note",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "note_id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "grid_ticks": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "quantize_midi",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "grid_ticks"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "semitones": {
+              "format": "int8",
+              "maximum": 127,
+              "minimum": -128,
+              "type": "integer"
+            },
+            "type": {
+              "const": "transpose_midi",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "semitones"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "channel": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "note_id": {
+              "type": "string"
+            },
+            "type": {
+              "const": "set_midi_note",
+              "type": "string"
+            },
+            "velocity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "note_id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "channel": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "controller": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "add_midi_cc",
+              "type": "string"
+            },
+            "value": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "type",
+            "tick",
+            "channel",
+            "controller",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "channel": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "add_midi_pitch_bend",
+              "type": "string"
+            },
+            "value": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "type",
+            "tick",
+            "channel",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "insertion_serial": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "delete_midi_event",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "insertion_serial"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "seed": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "timing_ticks": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": {
+              "const": "humanize_midi",
+              "type": "string"
+            },
+            "velocity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "type",
+            "timing_ticks",
+            "velocity",
+            "seed"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "end_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "set_midi_loop",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "enabled",
+            "start_tick",
+            "end_tick"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "instrument": {
+              "type": "string"
+            },
+            "type": {
+              "const": "set_midi_routing",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "instrument"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "playing": {
+              "type": "boolean"
+            },
+            "position_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": {
+              "const": "set_transport",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "playing"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "end_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": {
+              "const": "set_loop",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "enabled",
+            "start_samples",
+            "end_samples"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "context": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "type": {
+              "const": "set_audition",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "mode",
+            "context"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "theme": {
+              "type": "string"
+            },
+            "type": {
+              "const": "set_theme",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "theme"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "undo",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "redo",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ],
+      "title": "EditorCommand"
+    },
+    "EditorSnapshot": {
+      "$defs": {
+        "ArtifactEvidence": {
+          "properties": {
+            "bank_id": {
+              "type": "string"
+            },
+            "bank_name": {
+              "type": "string"
+            },
+            "build_diff": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "build_profile": {
+              "type": "string"
+            },
+            "build_target": {
+              "type": "string"
+            },
+            "default_entry": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exports": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "patchability": {
+              "type": "string"
+            },
+            "presentation_table": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resources": {
+              "items": {
+                "$ref": "#/$defs/ArtifactResourceEvidence"
+              },
+              "type": "array"
+            },
+            "self_playable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "bank_id",
+            "bank_name",
+            "build_target",
+            "build_profile",
+            "exports",
+            "resources",
+            "self_playable",
+            "patchability",
+            "build_diff"
+          ],
+          "type": "object"
+        },
+        "ArtifactResourceEvidence": {
+          "properties": {
+            "decoded_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "resource_type": {
+              "type": "string"
+            },
+            "stored_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "why_included": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "resource_type",
+            "stored_bytes",
+            "decoded_bytes",
+            "why_included"
+          ],
+          "type": "object"
+        },
+        "BuildJob": {
+          "properties": {
+            "artifact": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ArtifactEvidence"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "artifact_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "artifact_sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bank": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cancel_requested": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "input_revision": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            },
+            "output": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "profile": {
+              "type": "string"
+            },
+            "progress": {
+              "format": "float",
+              "type": "number"
+            },
+            "resource_count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "status",
+            "profile",
+            "progress",
+            "message",
+            "cancel_requested",
+            "input_revision"
+          ],
+          "type": "object"
+        },
+        "CapabilityDescriptor": {
+          "properties": {
+            "backend_contract": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "disabled_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spec_reference": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "spec_reference"
+          ],
+          "type": "object"
+        },
+        "LocalizationDescriptor": {
+          "properties": {
+            "entries": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "fallback": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "locale": {
+              "type": "string"
+            },
+            "resource_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "locale",
+            "entries"
+          ],
+          "type": "object"
+        },
+        "LspDiagnostic": {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "location": {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "location"
+          ],
+          "type": "object"
+        },
+        "MidiNote": {
+          "properties": {
+            "channel": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "duration_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "key": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "velocity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "start_tick",
+            "duration_tick",
+            "channel",
+            "key",
+            "velocity"
+          ],
+          "type": "object"
+        },
+        "PluginDescriptor": {
+          "properties": {
+            "file_count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "has_ui": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string"
+            },
+            "module_sha256": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "parameter_diagnostic": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parameters": {
+              "items": {
+                "$ref": "#/$defs/PluginParameterDescriptor"
+              },
+              "type": "array"
+            },
+            "ui_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "vendor": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "vendor",
+            "version",
+            "license",
+            "kind",
+            "has_ui",
+            "file_count",
+            "module_sha256",
+            "parameters"
+          ],
+          "type": "object"
+        },
+        "PluginParameterDescriptor": {
+          "properties": {
+            "default": {
+              "format": "double",
+              "type": "number"
+            },
+            "id": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "max": {
+              "format": "double",
+              "type": "number"
+            },
+            "min": {
+              "format": "double",
+              "type": "number"
+            },
+            "module": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "module",
+            "min",
+            "max",
+            "default"
+          ],
+          "type": "object"
+        },
+        "PreviewState": {
+          "properties": {
+            "audition_mode": {
+              "type": "string"
+            },
+            "context": {
+              "type": "string"
+            },
+            "device_state": {
+              "type": "string"
+            },
+            "duration_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "generation": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "loop_enabled": {
+              "type": "boolean"
+            },
+            "loop_end_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "loop_start_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "no_audio": {
+              "type": "boolean"
+            },
+            "playing": {
+              "type": "boolean"
+            },
+            "position_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "stale": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "playing",
+            "position_samples",
+            "audition_mode",
+            "context",
+            "no_audio",
+            "device_state",
+            "generation",
+            "stale",
+            "loop_enabled",
+            "loop_start_samples",
+            "loop_end_samples"
+          ],
+          "type": "object"
+        },
+        "ProfilerFrame": {
+          "properties": {
+            "cpu_percent": {
+              "format": "float",
+              "type": "number"
+            },
+            "master_peak_db": {
+              "format": "float",
+              "type": "number"
+            },
+            "physical_voices": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sequence": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "voices": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "xruns": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sequence",
+            "cpu_percent",
+            "voices",
+            "physical_voices",
+            "xruns",
+            "master_peak_db"
+          ],
+          "type": "object"
+        },
+        "ResourceSummary": {
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/$defs/ResourceSummary"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "path",
+            "children"
+          ],
+          "type": "object"
+        },
+        "RevisionVector": {
+          "properties": {
+            "asset_catalog": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "authoring": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "build_input": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "preview_generation": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authoring",
+            "asset_catalog",
+            "build_input",
+            "preview_generation"
+          ],
+          "type": "object"
+        },
+        "SourceLocation": {
+          "properties": {
+            "end": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "path": {
+              "type": "string"
+            },
+            "start": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "path",
+            "start",
+            "end"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "api_version": {
+          "type": "string"
+        },
+        "build_jobs": {
+          "items": {
+            "$ref": "#/$defs/BuildJob"
+          },
+          "type": "array"
+        },
+        "capabilities": {
+          "additionalProperties": {
+            "$ref": "#/$defs/CapabilityDescriptor"
+          },
+          "type": "object"
+        },
+        "diagnostics": {
+          "items": {
+            "$ref": "#/$defs/LspDiagnostic"
+          },
+          "type": "array"
+        },
+        "feature_status": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "localization": {
+          "items": {
+            "$ref": "#/$defs/LocalizationDescriptor"
+          },
+          "type": "array"
+        },
+        "midi_document": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "midi_notes": {
+          "items": {
+            "$ref": "#/$defs/MidiNote"
+          },
+          "type": "array"
+        },
+        "p4_available": {
+          "type": "boolean"
+        },
+        "pending_work_units": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "plugins": {
+          "items": {
+            "$ref": "#/$defs/PluginDescriptor"
+          },
+          "type": "array"
+        },
+        "preview": {
+          "$ref": "#/$defs/PreviewState"
+        },
+        "profiler": {
+          "$ref": "#/$defs/ProfilerFrame"
+        },
+        "project_name": {
+          "type": "string"
+        },
+        "project_root": {
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/$defs/ResourceSummary"
+          },
+          "type": "array"
+        },
+        "revisions": {
+          "$ref": "#/$defs/RevisionVector"
+        },
+        "selected_resource": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "theme": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "api_version",
+        "project_name",
+        "project_root",
+        "revisions",
+        "theme",
+        "resources",
+        "diagnostics",
+        "plugins",
+        "midi_notes",
+        "localization",
+        "properties",
+        "preview",
+        "profiler",
+        "build_jobs",
+        "p4_available",
+        "pending_work_units",
+        "feature_status",
+        "capabilities"
+      ],
+      "title": "EditorSnapshot",
+      "type": "object"
+    },
+    "OpenProjectRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "OpenProjectRequest",
+      "type": "object"
+    },
+    "ProjectLifecycleResponse": {
+      "$defs": {
+        "ArtifactEvidence": {
+          "properties": {
+            "bank_id": {
+              "type": "string"
+            },
+            "bank_name": {
+              "type": "string"
+            },
+            "build_diff": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "build_profile": {
+              "type": "string"
+            },
+            "build_target": {
+              "type": "string"
+            },
+            "default_entry": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exports": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "patchability": {
+              "type": "string"
+            },
+            "presentation_table": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resources": {
+              "items": {
+                "$ref": "#/$defs/ArtifactResourceEvidence"
+              },
+              "type": "array"
+            },
+            "self_playable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "bank_id",
+            "bank_name",
+            "build_target",
+            "build_profile",
+            "exports",
+            "resources",
+            "self_playable",
+            "patchability",
+            "build_diff"
+          ],
+          "type": "object"
+        },
+        "ArtifactResourceEvidence": {
+          "properties": {
+            "decoded_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "resource_type": {
+              "type": "string"
+            },
+            "stored_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "why_included": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "resource_type",
+            "stored_bytes",
+            "decoded_bytes",
+            "why_included"
+          ],
+          "type": "object"
+        },
+        "BuildJob": {
+          "properties": {
+            "artifact": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ArtifactEvidence"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "artifact_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "artifact_sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bank": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cancel_requested": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "input_revision": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            },
+            "output": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "profile": {
+              "type": "string"
+            },
+            "progress": {
+              "format": "float",
+              "type": "number"
+            },
+            "resource_count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "status",
+            "profile",
+            "progress",
+            "message",
+            "cancel_requested",
+            "input_revision"
+          ],
+          "type": "object"
+        },
+        "CapabilityDescriptor": {
+          "properties": {
+            "backend_contract": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "disabled_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spec_reference": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "spec_reference"
+          ],
+          "type": "object"
+        },
+        "EditorSnapshot": {
+          "properties": {
+            "api_version": {
+              "type": "string"
+            },
+            "build_jobs": {
+              "items": {
+                "$ref": "#/$defs/BuildJob"
+              },
+              "type": "array"
+            },
+            "capabilities": {
+              "additionalProperties": {
+                "$ref": "#/$defs/CapabilityDescriptor"
+              },
+              "type": "object"
+            },
+            "diagnostics": {
+              "items": {
+                "$ref": "#/$defs/LspDiagnostic"
+              },
+              "type": "array"
+            },
+            "feature_status": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "localization": {
+              "items": {
+                "$ref": "#/$defs/LocalizationDescriptor"
+              },
+              "type": "array"
+            },
+            "midi_document": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "midi_notes": {
+              "items": {
+                "$ref": "#/$defs/MidiNote"
+              },
+              "type": "array"
+            },
+            "p4_available": {
+              "type": "boolean"
+            },
+            "pending_work_units": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "plugins": {
+              "items": {
+                "$ref": "#/$defs/PluginDescriptor"
+              },
+              "type": "array"
+            },
+            "preview": {
+              "$ref": "#/$defs/PreviewState"
+            },
+            "profiler": {
+              "$ref": "#/$defs/ProfilerFrame"
+            },
+            "project_name": {
+              "type": "string"
+            },
+            "project_root": {
+              "type": "string"
+            },
+            "properties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "resources": {
+              "items": {
+                "$ref": "#/$defs/ResourceSummary"
+              },
+              "type": "array"
+            },
+            "revisions": {
+              "$ref": "#/$defs/RevisionVector"
+            },
+            "selected_resource": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "theme": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "api_version",
+            "project_name",
+            "project_root",
+            "revisions",
+            "theme",
+            "resources",
+            "diagnostics",
+            "plugins",
+            "midi_notes",
+            "localization",
+            "properties",
+            "preview",
+            "profiler",
+            "build_jobs",
+            "p4_available",
+            "pending_work_units",
+            "feature_status",
+            "capabilities"
+          ],
+          "type": "object"
+        },
+        "LocalizationDescriptor": {
+          "properties": {
+            "entries": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "fallback": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "locale": {
+              "type": "string"
+            },
+            "resource_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "locale",
+            "entries"
+          ],
+          "type": "object"
+        },
+        "LspDiagnostic": {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "location": {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "location"
+          ],
+          "type": "object"
+        },
+        "MidiNote": {
+          "properties": {
+            "channel": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "duration_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "key": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "velocity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "start_tick",
+            "duration_tick",
+            "channel",
+            "key",
+            "velocity"
+          ],
+          "type": "object"
+        },
+        "PluginDescriptor": {
+          "properties": {
+            "file_count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "has_ui": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string"
+            },
+            "module_sha256": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "parameter_diagnostic": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parameters": {
+              "items": {
+                "$ref": "#/$defs/PluginParameterDescriptor"
+              },
+              "type": "array"
+            },
+            "ui_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "vendor": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "vendor",
+            "version",
+            "license",
+            "kind",
+            "has_ui",
+            "file_count",
+            "module_sha256",
+            "parameters"
+          ],
+          "type": "object"
+        },
+        "PluginParameterDescriptor": {
+          "properties": {
+            "default": {
+              "format": "double",
+              "type": "number"
+            },
+            "id": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "max": {
+              "format": "double",
+              "type": "number"
+            },
+            "min": {
+              "format": "double",
+              "type": "number"
+            },
+            "module": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "module",
+            "min",
+            "max",
+            "default"
+          ],
+          "type": "object"
+        },
+        "PreviewState": {
+          "properties": {
+            "audition_mode": {
+              "type": "string"
+            },
+            "context": {
+              "type": "string"
+            },
+            "device_state": {
+              "type": "string"
+            },
+            "duration_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "generation": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "loop_enabled": {
+              "type": "boolean"
+            },
+            "loop_end_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "loop_start_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "no_audio": {
+              "type": "boolean"
+            },
+            "playing": {
+              "type": "boolean"
+            },
+            "position_samples": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "stale": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "playing",
+            "position_samples",
+            "audition_mode",
+            "context",
+            "no_audio",
+            "device_state",
+            "generation",
+            "stale",
+            "loop_enabled",
+            "loop_start_samples",
+            "loop_end_samples"
+          ],
+          "type": "object"
+        },
+        "ProfilerFrame": {
+          "properties": {
+            "cpu_percent": {
+              "format": "float",
+              "type": "number"
+            },
+            "master_peak_db": {
+              "format": "float",
+              "type": "number"
+            },
+            "physical_voices": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sequence": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "voices": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "xruns": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sequence",
+            "cpu_percent",
+            "voices",
+            "physical_voices",
+            "xruns",
+            "master_peak_db"
+          ],
+          "type": "object"
+        },
+        "ResourceSummary": {
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/$defs/ResourceSummary"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "path",
+            "children"
+          ],
+          "type": "object"
+        },
+        "RevisionVector": {
+          "properties": {
+            "asset_catalog": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "authoring": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "build_input": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "preview_generation": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authoring",
+            "asset_catalog",
+            "build_input",
+            "preview_generation"
+          ],
+          "type": "object"
+        },
+        "SourceLocation": {
+          "properties": {
+            "end": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "path": {
+              "type": "string"
+            },
+            "start": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "path",
+            "start",
+            "end"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "open": {
+          "type": "boolean"
+        },
+        "recent_projects": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/EditorSnapshot"
+        }
+      },
+      "required": [
+        "open",
+        "snapshot",
+        "recent_projects"
+      ],
+      "title": "ProjectLifecycleResponse",
+      "type": "object"
+    },
+    "TransactionRequest": {
+      "$defs": {
+        "EditorCommand": {
+          "oneOf": [
+            {
+              "properties": {
+                "resource_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "select_resource",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "resource_id"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "property": {
+                  "type": "string"
+                },
+                "resource_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "set_property",
+                  "type": "string"
+                },
+                "value": true
+              },
+              "required": [
+                "type",
+                "resource_id",
+                "property",
+                "value"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "properties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "resource_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "set_properties",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "resource_id",
+                "properties"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "note": {
+                  "$ref": "#/$defs/MidiNote"
+                },
+                "type": {
+                  "const": "add_midi_note",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "note"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "key": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "note_id": {
+                  "type": "string"
+                },
+                "start_tick": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "move_midi_note",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "note_id",
+                "start_tick",
+                "key"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "duration_tick": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "note_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "resize_midi_note",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "note_id",
+                "duration_tick"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "note_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "delete_midi_note",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "note_id"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "grid_ticks": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "quantize_midi",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "grid_ticks"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "semitones": {
+                  "format": "int8",
+                  "maximum": 127,
+                  "minimum": -128,
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "transpose_midi",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "semitones"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "channel": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "note_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "set_midi_note",
+                  "type": "string"
+                },
+                "velocity": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "note_id"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "channel": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "controller": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "tick": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "add_midi_cc",
+                  "type": "string"
+                },
+                "value": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "type",
+                "tick",
+                "channel",
+                "controller",
+                "value"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "channel": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "tick": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "add_midi_pitch_bend",
+                  "type": "string"
+                },
+                "value": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "type",
+                "tick",
+                "channel",
+                "value"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "insertion_serial": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "delete_midi_event",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "insertion_serial"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "seed": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "timing_ticks": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "humanize_midi",
+                  "type": "string"
+                },
+                "velocity": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "type",
+                "timing_ticks",
+                "velocity",
+                "seed"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "end_tick": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "start_tick": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "set_midi_loop",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "enabled",
+                "start_tick",
+                "end_tick"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "instrument": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "set_midi_routing",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "instrument"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "playing": {
+                  "type": "boolean"
+                },
+                "position_samples": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "set_transport",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "playing"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "end_samples": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "start_samples": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": {
+                  "const": "set_loop",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "enabled",
+                "start_samples",
+                "end_samples"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "context": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "set_audition",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "mode",
+                "context"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "theme": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "set_theme",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "theme"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "undo",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "redo",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "MidiNote": {
+          "properties": {
+            "channel": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "duration_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "key": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start_tick": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "velocity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "start_tick",
+            "duration_tick",
+            "channel",
+            "key",
+            "velocity"
+          ],
+          "type": "object"
+        },
+        "RevisionVector": {
+          "properties": {
+            "asset_catalog": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "authoring": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "build_input": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "preview_generation": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authoring",
+            "asset_catalog",
+            "build_input",
+            "preview_generation"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "command": {
+          "$ref": "#/$defs/EditorCommand"
+        },
+        "command_id": {
+          "type": "string"
+        },
+        "expected_revisions": {
+          "$ref": "#/$defs/RevisionVector"
+        },
+        "p4_checkout": {
+          "default": false,
+          "type": "boolean"
+        },
+        "preview": {
+          "default": false,
+          "type": "boolean"
+        },
+        "preview_hash": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preview_id": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "command_id",
+        "expected_revisions",
+        "command"
+      ],
+      "title": "TransactionRequest",
+      "type": "object"
+    }
+  },
+  "schema": 1
+}

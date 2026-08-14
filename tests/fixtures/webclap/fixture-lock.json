@@ -1,0 +1,101 @@
+{
+  "format": "auralia-webclap-fixture-lock/v1",
+  "source": "E:\\ソースコード\\z-audio-dsp-plugin\\target\\webclap",
+  "imported_utc": "2026-08-12T03:27:44.3598378Z",
+  "bundle_count": 3,
+  "manifests": [
+    {
+      "bundle": "z-audio-formula-drums.wclap",
+      "id": "dev.zaudio.formula-drums",
+      "version": "0.1.0",
+      "license": "MIT",
+      "has_ui": false
+    },
+    {
+      "bundle": "z-audio-simple-eq.wclap",
+      "id": "dev.zaudio.simple-eq",
+      "version": "0.2.0",
+      "license": "MIT",
+      "has_ui": true
+    },
+    {
+      "bundle": "z-audio-simple-synth.wclap",
+      "id": "dev.zaudio.simple-synth",
+      "version": "0.1.0",
+      "license": "MIT",
+      "has_ui": true
+    }
+  ],
+  "files": [
+    {
+      "path": "z-audio-formula-drums.wclap/module.wasm",
+      "bytes": 114394,
+      "sha256": "7ec2c476d014836f18fc166db0c5e313245d13b850928c02d4db7000775df64f"
+    },
+    {
+      "path": "z-audio-formula-drums.wclap/plugin.json",
+      "bytes": 684,
+      "sha256": "acaeeece47b5d022d43832e239cfd9d04abc0ad39d3b41d5a87d0f9010d32554"
+    },
+    {
+      "path": "z-audio-simple-eq.wclap/module.wasm",
+      "bytes": 80069,
+      "sha256": "44ed27cce19c4b54389821f0d33583902051fa5ff2865096f020dc59ce9270f6"
+    },
+    {
+      "path": "z-audio-simple-eq.wclap/plugin.json",
+      "bytes": 885,
+      "sha256": "84ca6e9950085104e729329daf60f50726a634efeb24bc6f016809a3a040f8a8"
+    },
+    {
+      "path": "z-audio-simple-eq.wclap/ui/index.html",
+      "bytes": 1507,
+      "sha256": "79719bffe4039bc19ba79026b19badd5e67b9abc2abdc5e859ea63965cc91634"
+    },
+    {
+      "path": "z-audio-simple-eq.wclap/ui/main.js",
+      "bytes": 23588,
+      "sha256": "39066ea37164167a86993bbdb3739e70c09b603d38599e0945fa04cb108f43fe"
+    },
+    {
+      "path": "z-audio-simple-eq.wclap/ui/styles.css",
+      "bytes": 10541,
+      "sha256": "dbd6ef3e1682cb8808772d1aef47225d6f964ef67404a8858ef62f0268a471f8"
+    },
+    {
+      "path": "z-audio-simple-eq.wclap/ui/zui.js",
+      "bytes": 10467,
+      "sha256": "ba847fd122bafbb4d5215e4c2be2eea6dd44fcc8c1dcaea45e270632f0bba2d0"
+    },
+    {
+      "path": "z-audio-simple-synth.wclap/module.wasm",
+      "bytes": 99274,
+      "sha256": "fad7bd95156634e9996b5119bdecc2cdd6d4d77d7966dd9e74ab77b23c021203"
+    },
+    {
+      "path": "z-audio-simple-synth.wclap/plugin.json",
+      "bytes": 848,
+      "sha256": "296c466450b898d27f6ad7aeef6724edd599aeb41d85e1142f95dc1acaec3e8b"
+    },
+    {
+      "path": "z-audio-simple-synth.wclap/ui/index.html",
+      "bytes": 1765,
+      "sha256": "1e06c24e01e05fc276aef50ec317de02b1582901467fbe7f3bfb5e83efd9a0b5"
+    },
+    {
+      "path": "z-audio-simple-synth.wclap/ui/main.js",
+      "bytes": 6638,
+      "sha256": "6636064d6320d2167b1b8e02e05be3da78bbbe80851895e91ad2c100eea6f1cd"
+    },
+    {
+      "path": "z-audio-simple-synth.wclap/ui/styles.css",
+      "bytes": 7019,
+      "sha256": "b86c7c137ce965fa498e7fbe51104de012dd0239b4943f55bbaa21b842ca0a8a"
+    },
+    {
+      "path": "z-audio-simple-synth.wclap/ui/zui.js",
+      "bytes": 10467,
+      "sha256": "ba847fd122bafbb4d5215e4c2be2eea6dd44fcc8c1dcaea45e270632f0bba2d0"
+    }
+  ]
+}

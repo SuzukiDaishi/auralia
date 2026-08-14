@@ -1,0 +1,142 @@
+openapi: 3.1.0
+info:
+  title: Auralia Editor Automation
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:{port}
+    variables:
+      port: { default: "0" }
+paths:
+  /v1/bootstrap:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: EditorSnapshot }
+  /v1/projects/open:
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+      responses:
+        "200": { description: ProjectLifecycleResponse with the new snapshot }
+        "400": { description: Invalid, non-canonical, or migration-required project }
+        "409": { description: PROJECT_SWITCH_UNSAFE while a preview or build is active }
+  /v1/projects/create:
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [parent, name]
+              properties:
+                parent: { type: string }
+                name: { type: string }
+      responses:
+        "200": { description: Created canonical project opened safely }
+        "400": { description: Invalid name, parent, or non-empty target }
+        "409": { description: PROJECT_SWITCH_UNSAFE }
+  /v1/projects/close:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Closed ProjectLifecycleResponse }
+        "409": { description: PROJECT_SWITCH_UNSAFE }
+  /v1/projects/recent:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Up to 20 most-recently opened canonical project roots }
+  /v1/transactions:
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [command_id, expected_revisions, command]
+              properties:
+                command_id: { type: string, format: uuid }
+                expected_revisions:
+                  type: object
+                  required: [authoring, asset_catalog, build_input, preview_generation]
+                  properties:
+                    authoring: { type: integer, minimum: 0 }
+                    asset_catalog: { type: integer, minimum: 0 }
+                    build_input: { type: integer, minimum: 0 }
+                    preview_generation: { type: integer, minimum: 0 }
+                preview: { type: boolean, default: false }
+                preview_id: { type: [string, "null"], format: uuid }
+                preview_hash: { type: [string, "null"], pattern: "^[0-9a-f]{64}$" }
+                p4_checkout: { type: boolean, default: false }
+                command: { type: object }
+      responses:
+        "200": { description: Idempotent CommandResult }
+        "409": { description: REVISION_CONFLICT, COMMAND_ID_REUSE, PREVIEW_EXPIRED, or PREVIEW_MISMATCH }
+        "428": { description: PREVIEW_REQUIRED for persistent commands }
+  /v1/build-jobs:
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profile: { type: string }
+                target: { type: string }
+                bank: { type: string }
+                expected_revisions: { type: object }
+      responses:
+        "200": { description: BuildJob }
+        "409": { description: A build is already active }
+  /v1/build-jobs/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Current BuildJob }
+        "404": { description: Build job not found }
+    delete:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Cancellation requested }
+        "404": { description: Running build job not found }
+  /v1/session:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Non-secret session status }
+  /v1/events:
+    get:
+      description: WebSocket upgrade. The first frame within five seconds must be `{ "type":"authenticate", "token":"..." }`; token query parameters are forbidden.
+      responses:
+        "101": { description: WebSocket event stream }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+# Protocol limits: loopback only; 8 MiB HTTP body; 16 concurrent requests;
+# 10,000 semantic operations per transaction; one build; 120 requests/second.
+# command_id + identical request hash returns the prior result. Reusing an id
+# for different bytes returns COMMAND_ID_REUSE. Writes report touched file hashes.
+# Session file schema is auralia.editor-automation/v1, uses a token-free URL,
+# base64url 256-bit token, ISO-8601 timestamps, and current-user-only permissions.

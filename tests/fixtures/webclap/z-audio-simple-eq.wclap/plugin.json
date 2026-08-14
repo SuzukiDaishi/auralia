@@ -1,0 +1,27 @@
+{
+  "manifest_version": 1,
+  "id": "dev.zaudio.simple-eq",
+  "name": "Z Audio EQ",
+  "vendor": "zukky",
+  "version": "0.2.0",
+  "description": "Pro-Q-style 8-band parametric EQ: bell/shelf/cut/notch bands, 6-48 dB/oct slopes, per-band Stereo/Mid/Side/L/R placement, band-solo listen, and a real-time pre/post spectrum analyzer.",
+  "features": ["audio-effect", "equalizer", "eq", "stereo"],
+  "license": "MIT",
+  "homepage": "https://github.com/SuzukiDaishi/z-audio-dsp",
+  "source": "src/",
+  "artifact": "z-audio-simple-eq.wclap.tar.gz",
+  "format": "tar.gz",
+  "has_ui": true,
+  "ui": {
+    "compact_size": { "width": 920, "height": 560 },
+    "expanded_size": { "width": 1160, "height": 700 }
+  },
+  "plugins": [
+    {
+      "id": "dev.zaudio.simple-eq",
+      "name": "Z Audio EQ",
+      "features": ["audio-effect", "equalizer", "eq", "stereo"],
+      "has_ui": true
+    }
+  ]
+}

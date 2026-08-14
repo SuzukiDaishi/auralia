@@ -1,0 +1,178 @@
+# 56. Legacy Ambiguity Audit — v0.4.2
+
+**Status: INFORMATIVE**
+
+Only legacy/informative files are scanned here. These lines cannot override normative documents `38–55` and `58–65`.
+
+Count: 170
+
+- `04_workunit_and_perforce.md:61` — 候補:
+- `04_workunit_and_perforce.md:68` — 【SUPERSEDED】旧案ではRust Embedded DSLを第一候補としていた。v0.4.1では独立Auralia DSL (`*.aur`) がCanonical Authoring Sourceである。
+- `04_workunit_and_perforce.md:199` — Compiler/Editor側でSemantic Mergeも将来提供する。
+- `05_audio_dsl.md:8` — AuraliaのAuthoring Sourceの第一候補は、**独立したAuralia専用宣言DSL** とする。
+- `05_audio_dsl.md:10` — 拡張子案:
+- `05_audio_dsl.md:314` — ## 12. Parser候補
+- `05_audio_dsl.md:335` — 有力用途:
+- `06_compiler_ir_linker.md:103` — 拡張子案:
+- `06_compiler_ir_linker.md:178` — ## 9. Optimization候補
+- `07_bank_format.md:130` — 7. optional native implementation selection
+- `07_bank_format.md:178` — | Debug Symbols (optional)         |
+- `07_bank_format.md:180` — | Signature (optional)             |
+- `07_bank_format.md:207` — uint32_t reserved;
+- `07_bank_format.md:239` — - Metadata/IR: zstd候補
+- `07_bank_format.md:240` — - WASM: zstd候補
+- `07_bank_format.md:241` — - PCM: optional lossless compression
+- `08_runtime_render_model.md:113` — SPSC/MPSC lock-free ring bufferを候補とする。
+- `08_runtime_render_model.md:203` — Score候補:
+- `09_mixer_bus_and_dsp.md:181` — - LUFS optional
+- `10_webclap_wasm_plugin_model.md:15` — └─ Optional Native Fast Path
+- `10_webclap_wasm_plugin_model.md:37` — - optional user logic
+- `10_webclap_wasm_plugin_model.md:77` — WIT/Component Modelは管理面のinterface定義に有力。
+- `10_webclap_wasm_plugin_model.md:93` — → Component-style interfaceを検討
+- `10_webclap_wasm_plugin_model.md:234` — - optional signature verification
+- `11_web_wasi_native_integration.md:142` — 候補:
+- `12_timeline_midi_synth_music.md:61` — time stretch optional
+- `14_build_banks_deployment.md:78` — - loudness normalize optional
+- `14_build_banks_deployment.md:111` — ただしportable single-file思想を壊さないためoptional。
+- `15_editor_ai_and_tooling.md:84` — - optional best-effort preview
+- `15_editor_ai_and_tooling.md:291` — ## 15. Editor Parser候補
+- `16_open_questions_and_roadmap.md:19` — - Authoring言語: 独立Auralia DSLを第一候補
+- `16_open_questions_and_roadmap.md:27` — ## 1. 継続検討事項
+- `16_open_questions_and_roadmap.md:262` — ## 8. 将来の大きな独自要素
+- `17_auralia_naming_and_brand.md:78` — 正式候補:
+- `17_auralia_naming_and_brand.md:142` — 第一候補:
+- `17_auralia_naming_and_brand.md:228` — 傘部分にWaveform / spectrum / node graphを抽象化して取り込む案がある。
+- `18_semantic_edit_architecture.md:111` — v0.3第一候補。
+- `18_semantic_edit_architecture.md:127` — IDは短いbase32形式も検討。
+- `18_semantic_edit_architecture.md:171` — ## 7. Transaction Schema案
+- `18_semantic_edit_architecture.md:248` — 将来MCP等で公開することも可能。
+- `18_semantic_edit_architecture.md:302` — source user prompt optional
+- `19_bank_wasm_size_strategy.md:103` — - optional signature
+- `19_bank_wasm_size_strategy.md:115` — 巨大な万能WASM pluginより、必要機能だけLinkできる構造も検討。
+- `19_bank_wasm_size_strategy.md:197` — ## 11. Optional AOT
+- `20_language_architecture_decision.md:3` — ## 1. 候補比較
+- `20_language_architecture_decision.md:55` — **結論: v0.3第一候補。**
+- `20_language_architecture_decision.md:128` — も提供し、Cargo非依存プロジェクトへの将来拡張を妨げない。
+- `20_language_architecture_decision.md:148` — + optional Tree-sitter grammar
+- `20_language_architecture_decision.md:155` — 将来的にincremental compiler化するなら:
+- `20_language_architecture_decision.md:188` — を将来提供する。
+- `21_v03_research_notes.md:43` — - EditorがNode単位でSourceを書き換えるならlossless CSTが有力
+- `21_v03_research_notes.md:57` — - Rust Embedded DSL prototypeには有力
+- `21_v03_research_notes.md:161` — - optional extension方式が将来拡張に向く
+- `21_v03_research_notes.md:175` — - plugin control interfaceはComponent Modelを検討できる
+- `22_v03_architecture_decisions.md:8` — **Decision:** 独立Auralia DSL (`*.aur`)を第一候補とする。
+- `22_v03_architecture_decisions.md:58` — **Decision:** Release pipelineにdead module elimination / dedup / optional Binaryen optimizationを含める。
+- `23_v03_prototype_implementation_plan.md:56` — - comments preserved
+- `24_competitor_feature_gap_analysis.md:43` — | Rooms/Portals | Strong | limited/different | Geometry/Reverb3D | No | optional Spatial Scene |
+- `25_voice_polyphony_virtualization.md:154` — Auralia Game Objectとは別に、limit/action用の`AudioScope`を持つ案が有力。
+- `25_voice_polyphony_virtualization.md:185` — 候補比較:
+- `25_voice_polyphony_virtualization.md:223` — - optional callback
+- `26_category_group_snapshot_ducking.md:120` — - optional control values
+- `26_category_group_snapshot_ducking.md:176` — Trigger condition候補:
+- `28_blend_scatter_external_source.md:43` — 将来:
+- `28_blend_scatter_external_source.md:52` — ただしv0.4では1Dを必須、2Dはreserved。
+- `29_streaming_io_codec_pipeline.md:241` — Plugin interfaceとして将来許可するがv0.4ではBuiltin codec中心。
+- `30_spatial_audio_scene_model.md:109` — ## 7. Acoustic Scene Optional Layer
+- `30_spatial_audio_scene_model.md:185` — Rooms/GeometryはCPU budgetに応じてoptional。
+- `30_spatial_audio_scene_model.md:220` — - optional module
+- `31_dialogue_localization_language.md:94` — ただしEvent Switch treeを巨大化させず、専用Decision Table/Treeを持つ案を採用。
+- `31_dialogue_localization_language.md:116` — Resolved phrase/wordをsample-aware sequenceへ追加する機能を将来許可。
+- `31_dialogue_localization_language.md:148` — - bank allocation提案
+- `32_profiler_debug_reference.md:168` — 候補。
+- `33_bank_dlc_patch_dependency.md:14` — 候補:
+- `33_bank_dlc_patch_dependency.md:36` — optional[]
+- `33_bank_dlc_patch_dependency.md:135` — ただしSecurityとしてsigned manifestを将来検討。
+- `34_auralia_studio_v04_ui.md:143` — Optional `View as Graph`。
+- `34_auralia_studio_v04_ui.md:229` — AI提案はSemantic Diff。
+- `37_v04_implementation_priority.md:30` — - PCM + Opus/Vorbis候補
+- `56_legacy_ambiguity_audit.md:10` — - `04_workunit_and_perforce.md:61` — 候補:
+- `56_legacy_ambiguity_audit.md:11` — - `04_workunit_and_perforce.md:68` — 【SUPERSEDED】旧案ではRust Embedded DSLを第一候補としていた。v0.4.1では独立Auralia DSL (`*.aur`) がCanonical Authoring Sourceである。
+- `56_legacy_ambiguity_audit.md:13` — - `04_workunit_and_perforce.md:199` — Compiler/Editor側でSemantic Mergeも将来提供する。
+- `56_legacy_ambiguity_audit.md:15` — - `05_audio_dsl.md:8` — AuraliaのAuthoring Sourceの第一候補は、**独立したAuralia専用宣言DSL** とする。
+- `56_legacy_ambiguity_audit.md:16` — - `05_audio_dsl.md:10` — 拡張子案:
+- `56_legacy_ambiguity_audit.md:17` — - `05_audio_dsl.md:314` — ## 12. Parser候補
+- `56_legacy_ambiguity_audit.md:19` — - `05_audio_dsl.md:335` — 有力用途:
+- `56_legacy_ambiguity_audit.md:21` — - `06_compiler_ir_linker.md:103` — 拡張子案:
+- `56_legacy_ambiguity_audit.md:22` — - `06_compiler_ir_linker.md:178` — ## 9. Optimization候補
+- `56_legacy_ambiguity_audit.md:23` — - `07_bank_format.md:130` — 7. optional native implementation selection
+- `56_legacy_ambiguity_audit.md:24` — - `07_bank_format.md:178` — | Debug Symbols (optional)         |
+- `56_legacy_ambiguity_audit.md:25` — - `07_bank_format.md:180` — | Signature (optional)             |
+- `56_legacy_ambiguity_audit.md:26` — - `07_bank_format.md:207` — uint32_t reserved;
+- `56_legacy_ambiguity_audit.md:27` — - `07_bank_format.md:239` — - Metadata/IR: zstd候補
+- `56_legacy_ambiguity_audit.md:28` — - `07_bank_format.md:240` — - WASM: zstd候補
+- `56_legacy_ambiguity_audit.md:29` — - `07_bank_format.md:241` — - PCM: optional lossless compression
+- `56_legacy_ambiguity_audit.md:31` — - `08_runtime_render_model.md:113` — SPSC/MPSC lock-free ring bufferを候補とする。
+- `56_legacy_ambiguity_audit.md:32` — - `08_runtime_render_model.md:203` — Score候補:
+- `56_legacy_ambiguity_audit.md:33` — - `09_mixer_bus_and_dsp.md:181` — - LUFS optional
+- `56_legacy_ambiguity_audit.md:34` — - `10_webclap_wasm_plugin_model.md:37` — - optional user logic
+- `56_legacy_ambiguity_audit.md:35` — - `10_webclap_wasm_plugin_model.md:77` — WIT/Component Modelは管理面のinterface定義に有力。
+- `56_legacy_ambiguity_audit.md:36` — - `10_webclap_wasm_plugin_model.md:93` — → Component-style interfaceを検討
+- `56_legacy_ambiguity_audit.md:37` — - `10_webclap_wasm_plugin_model.md:234` — - optional signature verification
+- `56_legacy_ambiguity_audit.md:39` — - `11_web_wasi_native_integration.md:142` — 候補:
+- `56_legacy_ambiguity_audit.md:41` — - `12_timeline_midi_synth_music.md:61` — time stretch optional
+- `56_legacy_ambiguity_audit.md:42` — - `14_build_banks_deployment.md:78` — - loudness normalize optional
+- `56_legacy_ambiguity_audit.md:43` — - `14_build_banks_deployment.md:111` — ただしportable single-file思想を壊さないためoptional。
+- `56_legacy_ambiguity_audit.md:44` — - `15_editor_ai_and_tooling.md:84` — - optional best-effort preview
+- `56_legacy_ambiguity_audit.md:45` — - `15_editor_ai_and_tooling.md:291` — ## 15. Editor Parser候補
+- `56_legacy_ambiguity_audit.md:46` — - `16_open_questions_and_roadmap.md:19` — - Authoring言語: 独立Auralia DSLを第一候補
+- `56_legacy_ambiguity_audit.md:47` — - `16_open_questions_and_roadmap.md:27` — ## 1. 継続検討事項
+- `56_legacy_ambiguity_audit.md:48` — - `16_open_questions_and_roadmap.md:262` — ## 8. 将来の大きな独自要素
+- `56_legacy_ambiguity_audit.md:49` — - `17_auralia_naming_and_brand.md:78` — 正式候補:
+- `56_legacy_ambiguity_audit.md:50` — - `17_auralia_naming_and_brand.md:142` — 第一候補:
+- `56_legacy_ambiguity_audit.md:51` — - `17_auralia_naming_and_brand.md:228` — 傘部分にWaveform / spectrum / node graphを抽象化して取り込む案がある。
+- `56_legacy_ambiguity_audit.md:52` — - `18_semantic_edit_architecture.md:111` — v0.3第一候補。
+- `56_legacy_ambiguity_audit.md:53` — - `18_semantic_edit_architecture.md:127` — IDは短いbase32形式も検討。
+- `56_legacy_ambiguity_audit.md:54` — - `18_semantic_edit_architecture.md:171` — ## 7. Transaction Schema案
+- `56_legacy_ambiguity_audit.md:55` — - `18_semantic_edit_architecture.md:248` — 将来MCP等で公開することも可能。
+- `56_legacy_ambiguity_audit.md:56` — - `18_semantic_edit_architecture.md:302` — source user prompt optional
+- `56_legacy_ambiguity_audit.md:57` — - `19_bank_wasm_size_strategy.md:103` — - optional signature
+- `56_legacy_ambiguity_audit.md:58` — - `19_bank_wasm_size_strategy.md:115` — 巨大な万能WASM pluginより、必要機能だけLinkできる構造も検討。
+- `56_legacy_ambiguity_audit.md:59` — - `20_language_architecture_decision.md:3` — ## 1. 候補比較
+- `56_legacy_ambiguity_audit.md:60` — - `20_language_architecture_decision.md:55` — **結論: v0.3第一候補。**
+- `56_legacy_ambiguity_audit.md:61` — - `20_language_architecture_decision.md:128` — も提供し、Cargo非依存プロジェクトへの将来拡張を妨げない。
+- `56_legacy_ambiguity_audit.md:63` — - `20_language_architecture_decision.md:148` — + optional Tree-sitter grammar
+- `56_legacy_ambiguity_audit.md:64` — - `20_language_architecture_decision.md:155` — 将来的にincremental compiler化するなら:
+- `56_legacy_ambiguity_audit.md:65` — - `20_language_architecture_decision.md:188` — を将来提供する。
+- `56_legacy_ambiguity_audit.md:66` — - `21_v03_research_notes.md:43` — - EditorがNode単位でSourceを書き換えるならlossless CSTが有力
+- `56_legacy_ambiguity_audit.md:67` — - `21_v03_research_notes.md:57` — - Rust Embedded DSL prototypeには有力
+- `56_legacy_ambiguity_audit.md:68` — - `21_v03_research_notes.md:161` — - optional extension方式が将来拡張に向く
+- `56_legacy_ambiguity_audit.md:69` — - `21_v03_research_notes.md:175` — - plugin control interfaceはComponent Modelを検討できる
+- `56_legacy_ambiguity_audit.md:70` — - `22_v03_architecture_decisions.md:8` — **Decision:** 独立Auralia DSL (`*.aur`)を第一候補とする。
+- `56_legacy_ambiguity_audit.md:72` — - `22_v03_architecture_decisions.md:58` — **Decision:** Release pipelineにdead module elimination / dedup / optional Binaryen optimizationを含める。
+- `56_legacy_ambiguity_audit.md:73` — - `23_v03_prototype_implementation_plan.md:56` — - comments preserved
+- `56_legacy_ambiguity_audit.md:74` — - `24_competitor_feature_gap_analysis.md:43` — | Rooms/Portals | Strong | limited/different | Geometry/Reverb3D | No | optional Spatial Scene |
+- `56_legacy_ambiguity_audit.md:76` — - `25_voice_polyphony_virtualization.md:154` — Auralia Game Objectとは別に、limit/action用の`AudioScope`を持つ案が有力。
+- `56_legacy_ambiguity_audit.md:77` — - `25_voice_polyphony_virtualization.md:185` — 候補比較:
+- `56_legacy_ambiguity_audit.md:78` — - `25_voice_polyphony_virtualization.md:223` — - optional callback
+- `56_legacy_ambiguity_audit.md:79` — - `26_category_group_snapshot_ducking.md:120` — - optional control values
+- `56_legacy_ambiguity_audit.md:80` — - `26_category_group_snapshot_ducking.md:176` — Trigger condition候補:
+- `56_legacy_ambiguity_audit.md:81` — - `28_blend_scatter_external_source.md:43` — 将来:
+- `56_legacy_ambiguity_audit.md:82` — - `28_blend_scatter_external_source.md:52` — ただしv0.4では1Dを必須、2Dはreserved。
+- `56_legacy_ambiguity_audit.md:83` — - `29_streaming_io_codec_pipeline.md:241` — Plugin interfaceとして将来許可するがv0.4ではBuiltin codec中心。
+- `56_legacy_ambiguity_audit.md:84` — - `30_spatial_audio_scene_model.md:185` — Rooms/GeometryはCPU budgetに応じてoptional。
+- `56_legacy_ambiguity_audit.md:85` — - `30_spatial_audio_scene_model.md:220` — - optional module
+- `56_legacy_ambiguity_audit.md:86` — - `31_dialogue_localization_language.md:94` — ただしEvent Switch treeを巨大化させず、専用Decision Table/Treeを持つ案を採用。
+- `56_legacy_ambiguity_audit.md:87` — - `31_dialogue_localization_language.md:116` — Resolved phrase/wordをsample-aware sequenceへ追加する機能を将来許可。
+- `56_legacy_ambiguity_audit.md:88` — - `31_dialogue_localization_language.md:148` — - bank allocation提案
+- `56_legacy_ambiguity_audit.md:89` — - `32_profiler_debug_reference.md:168` — 候補。
+- `56_legacy_ambiguity_audit.md:90` — - `33_bank_dlc_patch_dependency.md:14` — 候補:
+- `56_legacy_ambiguity_audit.md:92` — - `33_bank_dlc_patch_dependency.md:36` — optional[]
+- `56_legacy_ambiguity_audit.md:93` — - `33_bank_dlc_patch_dependency.md:135` — ただしSecurityとしてsigned manifestを将来検討。
+- `56_legacy_ambiguity_audit.md:94` — - `34_auralia_studio_v04_ui.md:229` — AI提案はSemantic Diff。
+- `56_legacy_ambiguity_audit.md:95` — - `37_v04_implementation_priority.md:30` — - PCM + Opus/Vorbis候補
+- `56_legacy_ambiguity_audit.md:96` — - `README.md:30` — 補助コピー候補:
+- `56_legacy_ambiguity_audit.md:97` — - `README.md:116` — v0.3では、v0.2までの「Audio as Code」を維持しながら、実際のEditor・AI・P4運用で破綻しやすい点を再検討した。
+- `56_legacy_ambiguity_audit.md:98` — - `README.md:120` — v0.2ではRust Embedded DSLを第一候補としていたが、v0.3では以下へ変更する。
+- `56_legacy_ambiguity_audit.md:99` — - `README.md:160` — v0.3の実装候補は:
+- `56_legacy_ambiguity_audit.md:100` — - `README.md:164` — - Tree-sitterはEditor Incremental Parse / query用途の候補
+- `56_legacy_ambiguity_audit.md:101` — - `README.md:188` — - optional wasm-opt
+- `56_legacy_ambiguity_audit.md:102` — - `README.md:189` — - optional native fast path
+- `56_legacy_ambiguity_audit.md:103` — - `README.md:236` — `Auralia.toml` をAuralia固有プロジェクト設定ファイルとして使用する案を第一候補とする。
+- `README.md:30` — 補助コピー候補:
+- `README.md:116` — v0.3では、v0.2までの「Audio as Code」を維持しながら、実際のEditor・AI・P4運用で破綻しやすい点を再検討した。
+- `README.md:120` — v0.2ではRust Embedded DSLを第一候補としていたが、v0.3では以下へ変更する。
+- `README.md:160` — v0.3の実装候補は:
+- `README.md:164` — - Tree-sitterはEditor Incremental Parse / query用途の候補
+- `README.md:188` — - optional wasm-opt
+- `README.md:189` — - optional native fast path
+- `README.md:236` — `Auralia.toml` をAuralia固有プロジェクト設定ファイルとして使用する案を第一候補とする。

@@ -1,0 +1,43 @@
+# Rust, Tauri, and frontend build output
+**/target/
+**/node_modules/
+**/.pnpm-store/
+**/.svelte-kit/
+**/dist/
+**/coverage/
+**/playwright-report/
+**/test-results/
+
+# Editor/test runner output
+/editor/ui/logs/
+**/.auralia/cache/
+**/.auralia/session/
+**/.auralia/wal/
+**/.auralia/undo/
+
+# Keep only the representative WebCLAP regression set under version control.
+/tests/fixtures/webclap/*.wclap/
+!/tests/fixtures/webclap/z-audio-formula-drums.wclap/
+!/tests/fixtures/webclap/z-audio-formula-drums.wclap/**
+!/tests/fixtures/webclap/z-audio-simple-eq.wclap/
+!/tests/fixtures/webclap/z-audio-simple-eq.wclap/**
+!/tests/fixtures/webclap/z-audio-simple-synth.wclap/
+!/tests/fixtures/webclap/z-audio-simple-synth.wclap/**
+
+# Generated Auralia artifacts
+*.abank
+*.asym
+*.acapture
+
+# Local tools, credentials, logs, and OS metadata
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
+/.vscode/
+**/.idea/

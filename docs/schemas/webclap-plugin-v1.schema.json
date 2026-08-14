@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://auralia.dev/schema/webclap-plugin-v1.schema.json",
+  "title": "Auralia WebClap1 plugin manifest",
+  "type": "object",
+  "required": ["manifest_version", "id", "name", "version", "license", "abi", "plugin_kind", "entry", "has_ui"],
+  "properties": {
+    "manifest_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "name": { "type": "string", "minLength": 1 },
+    "vendor": { "type": "string" },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$" },
+    "license": { "type": "string", "minLength": 1 },
+    "abi": { "const": "webclap1" },
+    "plugin_kind": { "enum": ["audio-effect", "instrument", "audio-generator", "note-processor", "note-generator"] },
+    "entry": {
+      "type": "object",
+      "required": ["module", "clap_entry_export"],
+      "properties": {
+        "module": { "const": "module.wasm" },
+        "clap_entry_export": { "const": "clap_entry" }
+      },
+      "additionalProperties": true
+    },
+    "has_ui": { "type": "boolean" },
+    "ui": {
+      "type": "object",
+      "required": ["entry", "width", "height", "resizable"],
+      "properties": {
+        "entry": { "type": "string", "pattern": "^ui/" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "resizable": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "has_ui": { "const": true } }, "required": ["has_ui"] },
+      "then": { "required": ["ui"] }
+    }
+  ],
+  "additionalProperties": true
+}

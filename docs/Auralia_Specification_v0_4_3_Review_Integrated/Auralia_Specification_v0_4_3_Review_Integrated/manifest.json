@@ -1,0 +1,464 @@
+{
+  "name": "Auralia Specification",
+  "version": "0.4.3",
+  "edition": "Review Integrated",
+  "normative": "38-55,58-65,67-79 + schemas",
+  "validation_issues": [],
+  "files": [
+    {
+      "path": "NORMATIVE_INDEX.md",
+      "bytes": 367,
+      "sha256": "eb1979763fb2df6d00ff94c0c539d256054c4d9f13b366d5c7bd55f6831efdc1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 703,
+      "sha256": "02a464443d7cd015fc930f457d7617b2bbd662f15a2bcde18321c3613a297a77"
+    },
+    {
+      "path": "reviews/implementation_review_input.md",
+      "bytes": 36689,
+      "sha256": "6b6b934067efc75652648ce2e5a231f75cb0b2f0fe47025b4b3d865d2a9e24b4"
+    },
+    {
+      "path": "reviews/uiux_review_input.md",
+      "bytes": 55479,
+      "sha256": "cb0f2fca17658f3f340db9c84ec5572a8e73fb7f527f3f76567587a05daa6c51"
+    },
+    {
+      "path": "schemas/core_properties_v1.json",
+      "bytes": 11054,
+      "sha256": "78c22395a030f3a3278aac249f4eca9c48ceae4399259238003704311902ef39"
+    },
+    {
+      "path": "schemas/required_features_v1.json",
+      "bytes": 1208,
+      "sha256": "b5ae725870c2e332e419cc2f2322db865f251782430a3654888f5111f147c012"
+    },
+    {
+      "path": "spec/informative/00_NORMATIVE_INDEX_v0_4_1.md",
+      "bytes": 1000,
+      "sha256": "0a6f247f8f940ba57548aae86b4aa50ddd3f6cd2f8672f591d9d29528e4b7ff0"
+    },
+    {
+      "path": "spec/informative/00_architecture_overview.md",
+      "bytes": 4156,
+      "sha256": "8045905d35a410eca7086c6e54a4c68d92e7ae5c256565a1b43622dbf863cfee"
+    },
+    {
+      "path": "spec/informative/01_vision_and_principles.md",
+      "bytes": 4531,
+      "sha256": "5046fd534752bf7c06444d0c30b216c4971ddf5cf482dbcb9b3f2da955a32ce3"
+    },
+    {
+      "path": "spec/informative/02_project_and_cargo_model.md",
+      "bytes": 3807,
+      "sha256": "c99997018d7df20a628d3f3a095e944831abd62c8468f82e60689637ae6b8209"
+    },
+    {
+      "path": "spec/informative/03_authoring_domain_model.md",
+      "bytes": 4107,
+      "sha256": "e0e77e4655a96611ad8a361ac14f9eab399927f729c6beeff34a9231c4ab105b"
+    },
+    {
+      "path": "spec/informative/04_workunit_and_perforce.md",
+      "bytes": 3475,
+      "sha256": "1498695fd0eb3e6f4aa9bb9bf72613c6db49746dc92fea00bdea06e91ca11b97"
+    },
+    {
+      "path": "spec/informative/05_audio_dsl.md",
+      "bytes": 6076,
+      "sha256": "8c5803fa7a6ae1045a9f75596ad8c8117f7536bb04c8cbcaac7344a0f3884c73"
+    },
+    {
+      "path": "spec/informative/06_compiler_ir_linker.md",
+      "bytes": 3187,
+      "sha256": "0d1c39e38a71a75bd5c7e0a0035652fede995b09ad60aae7d49a9304726ef250"
+    },
+    {
+      "path": "spec/informative/07_bank_format.md",
+      "bytes": 5798,
+      "sha256": "9b830c6a93a15e947032a9055be19469f070e99a4096e29cc3ac0e8e52a3baea"
+    },
+    {
+      "path": "spec/informative/08_runtime_render_model.md",
+      "bytes": 4257,
+      "sha256": "3f1c69cbda1cfa452777bc9bd655d4252fa6fac2f42e9d6fec55df824ad9bb61"
+    },
+    {
+      "path": "spec/informative/09_mixer_bus_and_dsp.md",
+      "bytes": 2752,
+      "sha256": "f8695119e004a35c5cdba3e004ff76e49ab784b37c6a5e678ec67180062f2036"
+    },
+    {
+      "path": "spec/informative/10_webclap_wasm_plugin_model.md",
+      "bytes": 3949,
+      "sha256": "b73d219a363a9091d17b6c249483023e8ead64fd3a84d7803f4b7ceb57adb91c"
+    },
+    {
+      "path": "spec/informative/11_web_wasi_native_integration.md",
+      "bytes": 2436,
+      "sha256": "cb96162aa8a5119b7660b30aa766b15c494d2cc9e02d49a174096570736e3a8d"
+    },
+    {
+      "path": "spec/informative/12_timeline_midi_synth_music.md",
+      "bytes": 2041,
+      "sha256": "e7b0e643269481d326820c6be7845315bea3553efd3b6917a0952a4d65106443"
+    },
+    {
+      "path": "spec/informative/13_api_design.md",
+      "bytes": 2942,
+      "sha256": "92df3b8caad4414e0152d6bf63374a5ed5b2cf5ad533ee420e9eacb837218ab8"
+    },
+    {
+      "path": "spec/informative/14_build_banks_deployment.md",
+      "bytes": 2572,
+      "sha256": "8dd1f701998c49d767c8c86d27d7b5d3a3ae635118c8e738164c8a295c9c9216"
+    },
+    {
+      "path": "spec/informative/15_editor_ai_and_tooling.md",
+      "bytes": 4468,
+      "sha256": "65dba63de38a6ea512b4f3dec9df7d48c687f12b1b49afcf9cf9cfb1c6376155"
+    },
+    {
+      "path": "spec/informative/16_open_questions_and_roadmap.md",
+      "bytes": 4525,
+      "sha256": "f7154c2aa35efbcef88675d3f8b1bd310ab96b83e079dc2c172e509d990aee74"
+    },
+    {
+      "path": "spec/informative/17_auralia_naming_and_brand.md",
+      "bytes": 3929,
+      "sha256": "58a7d34fc82fd960e91ddc8ad21e732e099edb1f1b226ff38640bf9509cbf0a8"
+    },
+    {
+      "path": "spec/informative/18_semantic_edit_architecture.md",
+      "bytes": 4398,
+      "sha256": "39f05313f889702108563ad7a441d130062c70e6b91449ebe3f547dbdfea69ce"
+    },
+    {
+      "path": "spec/informative/19_bank_wasm_size_strategy.md",
+      "bytes": 3333,
+      "sha256": "85db8b40a1bafe55d83adf2502737f2f9dda23fb5ffcfd8c66694cdea28cb0ff"
+    },
+    {
+      "path": "spec/informative/20_language_architecture_decision.md",
+      "bytes": 3307,
+      "sha256": "bdd9760ab04e631910554487fc24015b7f6d92eabc830ce109a74c13ebf63678"
+    },
+    {
+      "path": "spec/informative/21_v03_research_notes.md",
+      "bytes": 4997,
+      "sha256": "25a006898a220ac4eb213730ba23a8ca2d9c4ab60185fcfdbeba1204eb986eb5"
+    },
+    {
+      "path": "spec/informative/22_v03_architecture_decisions.md",
+      "bytes": 1658,
+      "sha256": "a1acea98eae91d1fd02e03d17ebd182254beace354c2e0d822a6bf2b7f65818e"
+    },
+    {
+      "path": "spec/informative/23_v03_prototype_implementation_plan.md",
+      "bytes": 2450,
+      "sha256": "60667af055618cc71a0021ae40be1e5b45e39c02b0b4831d962c38126b34f233"
+    },
+    {
+      "path": "spec/informative/24_competitor_feature_gap_analysis.md",
+      "bytes": 4118,
+      "sha256": "610a040ad8d5588ac1be455c59c49b4f63f0d2a53634bed9ffcd6e9f91aa0596"
+    },
+    {
+      "path": "spec/informative/25_voice_polyphony_virtualization.md",
+      "bytes": 3894,
+      "sha256": "2dc6e6d47892a02854195be3039f9880222c12d85f5442db2368b63085b4dd2b"
+    },
+    {
+      "path": "spec/informative/26_category_group_snapshot_ducking.md",
+      "bytes": 3112,
+      "sha256": "3e47705bba36bce606f27dba055169ff913ee870f83e1b5687c2d35cd1724ada"
+    },
+    {
+      "path": "spec/informative/27_action_command_callback_model.md",
+      "bytes": 2462,
+      "sha256": "a17333341d12aad1696bbac4d474b299d199b98f033196797a64983346c39ce8"
+    },
+    {
+      "path": "spec/informative/28_blend_scatter_external_source.md",
+      "bytes": 2209,
+      "sha256": "7439717eb650927116fd75a536baf4a69921b0476bdffc44a21209819323e083"
+    },
+    {
+      "path": "spec/informative/29_streaming_io_codec_pipeline.md",
+      "bytes": 2847,
+      "sha256": "1296af077d680396c6fb97f6baf307e16680a4e47e0a7e55e06060b38096281a"
+    },
+    {
+      "path": "spec/informative/30_spatial_audio_scene_model.md",
+      "bytes": 2665,
+      "sha256": "c9ca7f36c5240e82133b982d2f412c43b3d255b220cda7d0d8c4ff30bbdbb0ed"
+    },
+    {
+      "path": "spec/informative/31_dialogue_localization_language.md",
+      "bytes": 2107,
+      "sha256": "1931a55c00567b5cfabc2c51cef55f983ca9be1fcd6f01b39b70f4569d762b69"
+    },
+    {
+      "path": "spec/informative/32_profiler_debug_reference.md",
+      "bytes": 2810,
+      "sha256": "4cb5cb0c4c3c4419d0d299258f69aa6eec4c8b7f79c57ea0f84532e51282e981"
+    },
+    {
+      "path": "spec/informative/33_bank_dlc_patch_dependency.md",
+      "bytes": 1882,
+      "sha256": "cf279a6ae95272a889cd11ed72a9283068fffa726110375c83dba6f8df0285e9"
+    },
+    {
+      "path": "spec/informative/34_auralia_studio_v04_ui.md",
+      "bytes": 3985,
+      "sha256": "769e65007047552b6c062189c961087f26fe593051ff9d848e5ab8d605815da9"
+    },
+    {
+      "path": "spec/informative/35_v04_architecture_decisions.md",
+      "bytes": 1891,
+      "sha256": "b31cafbd5b3838783defab64727224eaf943e814974b07006147699b6641f041"
+    },
+    {
+      "path": "spec/informative/36_v04_research_sources.md",
+      "bytes": 3033,
+      "sha256": "ea21736bba27d89ba256abfa81460c5d78e7403a5ac3c60c77ed35ef84c801d7"
+    },
+    {
+      "path": "spec/informative/37_v04_implementation_priority.md",
+      "bytes": 2133,
+      "sha256": "1e71019feeaaad340ab311c1f3551a753919a7cae25f0199c1e0f35c2404f704"
+    },
+    {
+      "path": "spec/informative/56_legacy_ambiguity_audit.md",
+      "bytes": 17558,
+      "sha256": "73a41d5023bb8237ea14d7c3715d8f0a804334c6869d86b3904cad10462b2180"
+    },
+    {
+      "path": "spec/informative/57_primary_references.md",
+      "bytes": 1153,
+      "sha256": "1d26907767bd6bdaf06432efa736e201e5b23112c0890a8a41ba2e9bb020d778"
+    },
+    {
+      "path": "spec/informative/66_final_review_changelog.md",
+      "bytes": 2184,
+      "sha256": "8d5013bb0322b712149dff516d7db7e7a0cb37189388116fcfd8bf0429ad215e"
+    },
+    {
+      "path": "spec/informative/80_review_resolution_matrix.md",
+      "bytes": 3883,
+      "sha256": "56a43f023daa39a4f4b910689d7578f00c86359d9e89815d84b7bf751ba76e5c"
+    },
+    {
+      "path": "spec/informative/81_automated_consistency_report.md",
+      "bytes": 124,
+      "sha256": "804f45d83a0149c9e83b5f3d24f441ca97017cffe43e0db37b808048de1d93a0"
+    },
+    {
+      "path": "spec/informative/README.md",
+      "bytes": 11151,
+      "sha256": "80256415da546853463dc102ab81092ff223d9b5111789e9767ea8a085513cce"
+    },
+    {
+      "path": "spec/normative/38_normative_spec_and_conformance.md",
+      "bytes": 1379,
+      "sha256": "2d37c317f63796af6dbb0bb4e19bd322947b04ce956100b264d3427b6edc6780"
+    },
+    {
+      "path": "spec/normative/39_identifier_handle_and_identity_contract.md",
+      "bytes": 1708,
+      "sha256": "03c59148ecc9e57a59d82eecff96ca0ac165f97b22588240ee90a0a1c12193cd"
+    },
+    {
+      "path": "spec/normative/40_threading_and_realtime_contract.md",
+      "bytes": 4090,
+      "sha256": "c1cd78139c072828ce29fd12c6ff45f2abcf44b848d8d6f5824797dca074036d"
+    },
+    {
+      "path": "spec/normative/41_time_transport_and_event_order_contract.md",
+      "bytes": 1215,
+      "sha256": "dacd2273e68e668ccbda3387666c1cd96878708b78af40fcd68e8bd79002f129"
+    },
+    {
+      "path": "spec/normative/42_runtime_object_lifecycle_and_hot_reload.md",
+      "bytes": 3269,
+      "sha256": "721514f8dad4fdfa3b0ca3cda988ec0d7f7dc538ce737b7ba2158aea9dc56757"
+    },
+    {
+      "path": "spec/normative/43_property_resolution_and_effective_value_contract.md",
+      "bytes": 1761,
+      "sha256": "b6f44cb664416cfcbe7fde765e68a96ecaada731273f8b7dede765f90e929f59"
+    },
+    {
+      "path": "spec/normative/44_exact_voice_limit_and_virtualization_algorithm.md",
+      "bytes": 1996,
+      "sha256": "45d36e1de2fa6ee48f37101026f6aec2bb7a331196a19d59ba92ca2dfdd1f7ec"
+    },
+    {
+      "path": "spec/normative/45_audio_ir_v1.md",
+      "bytes": 1370,
+      "sha256": "5c268ba3bc491f9336901368337a3340aa245c26dd53f3f3cf0b0d53a5d57f4c"
+    },
+    {
+      "path": "spec/normative/46_bank_wire_format_v1.md",
+      "bytes": 5897,
+      "sha256": "fe1c665465d968503f8c1e572daf6de3a390f28645d7f668ca5b37149abdaaee"
+    },
+    {
+      "path": "spec/normative/47_c_api_abi_v1.md",
+      "bytes": 2478,
+      "sha256": "19f03d047c96c306553e8932b3bba7c348501e1509623429e1636db806e6a0ea"
+    },
+    {
+      "path": "spec/normative/48_wasm_plugin_abi_v1.md",
+      "bytes": 4711,
+      "sha256": "f8ce2ed3b884f8f633c504bc1bf39104850b14b5e7ad92c9877d009e182a65ed"
+    },
+    {
+      "path": "spec/normative/49_streaming_io_exact_contract.md",
+      "bytes": 3436,
+      "sha256": "1e8ab9f62ff7d7dd113367ef78dc2497b55b06ecf1904d43be02da6d6078242c"
+    },
+    {
+      "path": "spec/normative/50_category_snapshot_action_exact_semantics.md",
+      "bytes": 3224,
+      "sha256": "d3bd6c2b67cc21252295a409caacbd9d80c82ff3b7116b4dd5b6f6ab71e6e78e"
+    },
+    {
+      "path": "spec/normative/51_error_diagnostic_and_recovery_model.md",
+      "bytes": 1917,
+      "sha256": "95217c806f44438213468ef713195d714f211846f608954ce5ebf2d802f2ad7d"
+    },
+    {
+      "path": "spec/normative/52_external_source_contract.md",
+      "bytes": 1949,
+      "sha256": "00066874b7fdbf958adaecd3e71b736bce06393af744b105f697ebda623d0e7b"
+    },
+    {
+      "path": "spec/normative/53_spatial_render_output_contract.md",
+      "bytes": 643,
+      "sha256": "3493dcfccac2cf97eb983ac87b7fd8dbbe6c914bce63a905c20a95b260443764"
+    },
+    {
+      "path": "spec/normative/54_auralia_language_core_grammar_v04.md",
+      "bytes": 4216,
+      "sha256": "ff31cc7e5caba092cc213614ebfe1b933623535c099928bd3cc1a9705754a0a8"
+    },
+    {
+      "path": "spec/normative/55_implementation_completeness_checklist.md",
+      "bytes": 3363,
+      "sha256": "2b9e2237692b62ebea0489d590dfea646036d482006239642bc4c16249ceba18"
+    },
+    {
+      "path": "spec/normative/58_feature_scope_matrix_and_use_cases.md",
+      "bytes": 4440,
+      "sha256": "85786bb80d6901faacf0510a9f04ae185797efdf013eae33c3ae8e85d4618f69"
+    },
+    {
+      "path": "spec/normative/59_structured_payload_encoding_and_runtime_tables_v1.md",
+      "bytes": 4190,
+      "sha256": "d87a3ac732249609098a83a1075ace4edd79c89c7d2d27c1122c0a0766a304f2"
+    },
+    {
+      "path": "spec/normative/60_mixer_channel_layout_and_media_contract.md",
+      "bytes": 1921,
+      "sha256": "0c6c65bb9b29cf75c263b14feefd9c0bb4d535b4f875a6b0b2eb52e242ff0257"
+    },
+    {
+      "path": "spec/normative/61_semantic_edit_and_workunit_contract.md",
+      "bytes": 1635,
+      "sha256": "c9d1e4747e7df7ed30477f6b445a4c33b76ddfa10fe9b8b5edf6e5adb847d598"
+    },
+    {
+      "path": "spec/normative/62_project_manifest_build_contract.md",
+      "bytes": 1978,
+      "sha256": "b21b9dad400519e4e6fa382c945c11cdc159ac91873c237263685a6e451e2df9"
+    },
+    {
+      "path": "spec/normative/63_standalone_shared_patch_resolution_contract.md",
+      "bytes": 1011,
+      "sha256": "77f680cde5cf8905aff7f37803ded4426d46c679998f1a0b77b374650e9d98a8"
+    },
+    {
+      "path": "spec/normative/64_random_semantics_v1.md",
+      "bytes": 2686,
+      "sha256": "55118ac64e402cb635287efde769efaf4a059ec970774012e60c028ca0504515"
+    },
+    {
+      "path": "spec/normative/65_use_case_validation_matrix.md",
+      "bytes": 5467,
+      "sha256": "e68a95bf510624627987743d0daf1e054965080b37b1a7641f53705f916398dd"
+    },
+    {
+      "path": "spec/normative/67_core_property_schema_registry_v1.md",
+      "bytes": 816,
+      "sha256": "2b9a0d43c7f437a431fb2513146aee703213695d284a1b6a58fdef53fffea6a0"
+    },
+    {
+      "path": "spec/normative/67_required_features_registry_appendix.md",
+      "bytes": 257,
+      "sha256": "0950a13501422c4caff16bb22ab7be4b86d2dc8592ab6610a05ef91e9d01ae98"
+    },
+    {
+      "path": "spec/normative/68_attenuation_and_audibility_curve_contract_v1.md",
+      "bytes": 935,
+      "sha256": "ff9903fd061cfa9ff34fb0908fb72115bade932b36791687ac4f19dbb6840853"
+    },
+    {
+      "path": "spec/normative/69_presentation_metadata_and_player_contract_v1.md",
+      "bytes": 1304,
+      "sha256": "5a0e160c7274cc8fcf22ee8c13f3560038982f893d4b078cc039ddd024e860c2"
+    },
+    {
+      "path": "spec/normative/70_debug_introspection_and_voice_decision_api_v1.md",
+      "bytes": 835,
+      "sha256": "623f7792d66b8ac0cf2ca0f4ad059fa4c16ac2e211fd71b703caf24cb878fd8a"
+    },
+    {
+      "path": "spec/normative/71_studio_query_language_v1.md",
+      "bytes": 534,
+      "sha256": "388a010e316e37020d52f8cabb0174a308dff574ac2039810dba48b7df8e4243"
+    },
+    {
+      "path": "spec/normative/72_symbols_diagnostics_and_capture_v1.md",
+      "bytes": 1599,
+      "sha256": "da23d0001def8c61bef49e55122b63c8ef90a3de47268c0f47e44d1cb49d192f"
+    },
+    {
+      "path": "spec/normative/73_studio_conformance_session_and_audition.md",
+      "bytes": 1440,
+      "sha256": "936e5178e604649b1987dffe429739412bfcaa9e1a85dd60435fc2c19701a75b"
+    },
+    {
+      "path": "spec/normative/74_live_connection_and_tuning_protocol_v1.md",
+      "bytes": 1383,
+      "sha256": "6bbb2038240c6955d8852fbcb9c9bb9fe2bade789b496696e736f82fa0862ca2"
+    },
+    {
+      "path": "spec/normative/75_property_matrix_workunit_and_bulk_edit_contract.md",
+      "bytes": 1340,
+      "sha256": "1bd22b06e7d8178ee79bd47dda2539a2eb1df7f6139d10ceb5adf9fd01df44f1"
+    },
+    {
+      "path": "spec/normative/76_media_import_cook_and_missing_asset_workflow.md",
+      "bytes": 693,
+      "sha256": "2be3bf4ddd7dd7c8cf84b1d315bf43c41d06dfd5ac178a7c48e3f7bf90ace437"
+    },
+    {
+      "path": "spec/normative/77_interactive_music_and_midi_authoring_scope_v1.md",
+      "bytes": 1318,
+      "sha256": "8d9083ee438ae26c0dc475fa137db881e4dada7ba3338ab14bb0bb516581e332"
+    },
+    {
+      "path": "spec/normative/78_localization_lsp_migration_and_tooling_contract.md",
+      "bytes": 1075,
+      "sha256": "7789c408234114462a746d55fd78b23e9b31a4f258152969d02bc828a723b558"
+    },
+    {
+      "path": "spec/normative/79_web_js_adapter_and_loading_progress_v1.md",
+      "bytes": 722,
+      "sha256": "3504c5638e4e01376a66c6ad4619751938ad37a76008e2b751e7b69667fe0aa8"
+    }
+  ]
+}
