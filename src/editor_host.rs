@@ -1,6 +1,7 @@
 //! Loopback-only Editor Host shared by Tauri and browser automation.
 
 use crate::{
+    compiler::CompileOutput,
     editor::EditorProject,
     editor_preview::PreviewService,
     editor_revision::{
@@ -9,6 +10,8 @@ use crate::{
     },
     editor_session::EditorSession,
     error::{AuraliaError, AuraliaResult},
+    ids::{BusIndex, NodeIndex, ResourceId, TimelineIndex},
+    ir::{Action, ControlKind, NodePayload, Program, TimelineItemKind},
     lsp::{LspDiagnostic, SourceLocation},
     midi::{MidiEvent, MidiEventKind, MidiSource},
     project::project_revision as hash_project_revision,
@@ -34,7 +37,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::{BTreeMap, VecDeque},
+    collections::{BTreeMap, BTreeSet, VecDeque},
     fs,
     net::{IpAddr, Ipv4Addr, SocketAddr},
     path::{Component, Path, PathBuf},
@@ -58,6 +61,29 @@ pub struct ResourceSummary {
     pub kind: String,
     pub path: String,
     pub children: Vec<ResourceSummary>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+pub struct AuthoringNodeSummary {
+    pub id: String,
+    pub kind: String,
+    pub label: String,
+    pub detail: Option<String>,
+    pub weight: Option<f32>,
+    pub children: Vec<AuthoringNodeSummary>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+pub struct AuthoringDocument {
+    pub resource_id: String,
+    pub name: String,
+    pub kind: String,
+    pub source_path: String,
+    pub route: Vec<String>,
+    pub nodes: Vec<AuthoringNodeSummary>,
+    pub references: Vec<String>,
+    pub metadata: BTreeMap<String, Value>,
+    pub capability_message: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
@@ -209,6 +235,7 @@ pub struct EditorSnapshot {
     pub midi_document: Option<String>,
     pub localization: Vec<LocalizationDescriptor>,
     pub properties: BTreeMap<String, Value>,
+    pub authoring_document: Option<AuthoringDocument>,
     pub preview: PreviewState,
     pub profiler: ProfilerFrame,
     pub build_jobs: Vec<BuildJob>,
@@ -473,6 +500,7 @@ pub async fn run_editor_host(options: EditorHostOptions) -> AuraliaResult<Runnin
         options.no_audio,
     )?;
     apply_session_to_snapshot(&session, &mut snapshot);
+    hydrate_selected_resource(&project, &mut snapshot);
     if let Some(preview) = &preview_service {
         if snapshot.preview.loop_enabled {
             preview.set_loop(
@@ -854,6 +882,7 @@ fn build_snapshot(
         midi_document,
         localization,
         properties: BTreeMap::new(),
+        authoring_document: None,
         preview: PreviewState {
             playing: false,
             position_samples: 0,
@@ -897,7 +926,7 @@ fn build_snapshot(
         ]),
         capabilities: capability_manifest(),
     };
-    hydrate_selected_properties(project, &mut snapshot);
+    hydrate_selected_resource(project, &mut snapshot);
     Ok(snapshot)
 }
 
@@ -983,6 +1012,7 @@ async fn close_project(State(state): State<AppState>, headers: HeaderMap) -> Res
     host.snapshot.midi_document = None;
     host.snapshot.localization.clear();
     host.snapshot.properties.clear();
+    host.snapshot.authoring_document = None;
     host.snapshot.build_jobs.clear();
     host.snapshot.preview.playing = false;
     host.snapshot.preview.stale = true;
@@ -1043,6 +1073,7 @@ fn switch_active_project(
         host.no_audio,
     )?;
     apply_session_to_snapshot(&session, &mut snapshot);
+    hydrate_selected_resource(&project, &mut snapshot);
     if let Some(preview) = &preview_service {
         if snapshot.preview.loop_enabled {
             preview.set_loop(
@@ -1441,7 +1472,9 @@ async fn transaction(
     if !request.preview && !persistent {
         host.snapshot = next.clone();
         let mut refreshed = host.snapshot.clone();
-        hydrate_selected_properties(&host.project, &mut refreshed);
+        if matches!(&request.command, EditorCommand::SelectResource { .. }) {
+            hydrate_selected_resource(&host.project, &mut refreshed);
+        }
         host.snapshot = refreshed.clone();
         next = refreshed;
         update_session_from_snapshot(&mut host);
@@ -2529,7 +2562,7 @@ fn rebuild_after_authoring_commit(host: &mut HostState) -> AuraliaResult<()> {
             Err(_) => snapshot.preview.stale = true,
         }
     }
-    hydrate_selected_properties(&project, &mut snapshot);
+    hydrate_selected_resource(&project, &mut snapshot);
     host.project = project;
     host.bundles = bundles;
     host.snapshot = snapshot;
@@ -2562,6 +2595,11 @@ fn update_session_from_snapshot(host: &mut HostState) {
     host.session.loop_end_samples = host.snapshot.preview.loop_end_samples;
 }
 
+fn hydrate_selected_resource(project: &EditorProject, snapshot: &mut EditorSnapshot) {
+    hydrate_selected_properties(project, snapshot);
+    hydrate_authoring_document(project, snapshot);
+}
+
 fn hydrate_selected_properties(project: &EditorProject, snapshot: &mut EditorSnapshot) {
     snapshot.properties.clear();
     let Some(selected) = snapshot.selected_resource.as_deref() else {
@@ -2575,6 +2613,1106 @@ fn hydrate_selected_properties(project: &EditorProject, snapshot: &mut EditorSna
         return;
     };
     snapshot.properties = extract_local_properties(source, &resource.kind, &resource.name);
+}
+
+fn hydrate_authoring_document(project: &EditorProject, snapshot: &mut EditorSnapshot) {
+    snapshot.authoring_document = None;
+    let Some(selected) = snapshot.selected_resource.as_deref() else {
+        return;
+    };
+    let Some(resource) = find_resource(&snapshot.resources, selected).cloned() else {
+        return;
+    };
+    let kind = resource.kind.to_ascii_lowercase();
+    if !matches!(kind.as_str(), "event" | "playable" | "audio" | "timeline") {
+        return;
+    }
+    snapshot.authoring_document = Some(match project.check() {
+        Ok(checked) => project_authoring_document(project, &checked.compiled, &resource)
+            .unwrap_or_else(|error| {
+                unavailable_authoring_document(
+                    &resource,
+                    format!("Compiled authoring projection is unavailable: {error}"),
+                )
+            }),
+        Err(error) => unavailable_authoring_document(
+            &resource,
+            format!("Compiled authoring projection is unavailable: {error}"),
+        ),
+    });
+}
+
+fn unavailable_authoring_document(
+    resource: &ResourceSummary,
+    message: impl Into<String>,
+) -> AuthoringDocument {
+    AuthoringDocument {
+        resource_id: resource.id.clone(),
+        name: resource.name.clone(),
+        kind: resource.kind.clone(),
+        source_path: resource.path.clone(),
+        route: Vec::new(),
+        nodes: Vec::new(),
+        references: Vec::new(),
+        metadata: BTreeMap::new(),
+        capability_message: Some(message.into()),
+    }
+}
+
+fn project_authoring_document(
+    project: &EditorProject,
+    compiled: &CompileOutput,
+    resource: &ResourceSummary,
+) -> AuraliaResult<AuthoringDocument> {
+    let kind = resource.kind.to_ascii_lowercase();
+    if kind == "audio" && resource.id.starts_with("media:") {
+        return project_media_asset_document(project, compiled, resource);
+    }
+    let resource_id = compiled_resource_id(project, compiled, resource).ok_or_else(|| {
+        AuraliaError::InvalidArgument(format!(
+            "Compiled ResourceId was not found for {} {}",
+            resource.kind, resource.name
+        ))
+    })?;
+    match kind.as_str() {
+        "event" | "playable" => project_event_document(compiled, resource, resource_id),
+        "audio" => project_audio_document(compiled, resource, resource_id),
+        "timeline" => project_timeline_document(compiled, resource, resource_id),
+        _ => Err(AuraliaError::InvalidArgument(format!(
+            "{} has no authoring document projection",
+            resource.kind
+        ))),
+    }
+}
+
+fn compiled_resource_id(
+    project: &EditorProject,
+    compiled: &CompileOutput,
+    resource: &ResourceSummary,
+) -> Option<ResourceId> {
+    let authoring_id = resource.id.strip_prefix("resource:");
+    compiled.source_spans.iter().find_map(|(resource_id, span)| {
+        let path = relative(project.root(), &span.path);
+        let symbol_matches = span.symbol.rsplit("::").next() == Some(resource.name.as_str());
+        let matches = authoring_id.map_or(symbol_matches && path == resource.path, |id| {
+            span.authoring_id.to_string().eq_ignore_ascii_case(id)
+        });
+        matches.then_some(*resource_id)
+    })
+}
+
+fn project_event_document(
+    compiled: &CompileOutput,
+    resource: &ResourceSummary,
+    resource_id: ResourceId,
+) -> AuraliaResult<AuthoringDocument> {
+    let event = compiled
+        .program
+        .events
+        .iter()
+        .find(|event| event.resource_id == resource_id)
+        .ok_or_else(|| {
+            AuraliaError::InvalidArgument(format!("Event IR was not found for {}", resource.name))
+        })?;
+    let mut references = Vec::new();
+    let mut stack = BTreeSet::new();
+    let root = project_node_summary(
+        compiled,
+        event.root,
+        None,
+        &mut stack,
+        &mut references,
+    );
+    let route = bus_route(&compiled.program, event.output_bus);
+    if let Some(bus) = compiled
+        .program
+        .buses
+        .get(event.output_bus.as_usize().unwrap_or(usize::MAX))
+    {
+        references.push(resource_reference(compiled, bus.resource_id));
+    }
+    let categories = event
+        .categories
+        .iter()
+        .filter_map(|index| {
+            compiled
+                .program
+                .categories
+                .get(index.as_usize()?)
+                .map(|category| {
+                    references.push(resource_reference(compiled, category.resource_id));
+                    category.name.clone()
+                })
+        })
+        .collect::<Vec<_>>();
+    sort_references(&mut references);
+    let mut metadata = BTreeMap::new();
+    metadata.insert("output_bus".into(), json!(route.last()));
+    metadata.insert("categories".into(), json!(categories));
+    metadata.insert("flags".into(), Value::from(event.flags));
+    metadata.insert(
+        "playable".into(),
+        Value::Bool(resource.kind.eq_ignore_ascii_case("playable")),
+    );
+    metadata.insert(
+        "projected_node_count".into(),
+        Value::from(count_projected_nodes(&root) as u64),
+    );
+    Ok(AuthoringDocument {
+        resource_id: resource_id.to_string(),
+        name: resource.name.clone(),
+        kind: resource.kind.clone(),
+        source_path: resource.path.clone(),
+        route,
+        nodes: vec![root],
+        references,
+        metadata,
+        capability_message: Some(
+            "Compiled Event projection is read-only; typed structural mutations are not connected"
+                .into(),
+        ),
+    })
+}
+
+fn project_audio_document(
+    compiled: &CompileOutput,
+    resource: &ResourceSummary,
+    resource_id: ResourceId,
+) -> AuraliaResult<AuthoringDocument> {
+    let node_index = compiled
+        .program
+        .nodes
+        .iter()
+        .position(|node| {
+            node.stable_identity == resource_id.0
+                && matches!(&node.payload, NodePayload::AudioSource { .. })
+        })
+        .map(|index| NodeIndex(index as u32))
+        .ok_or_else(|| {
+            AuraliaError::InvalidArgument(format!("Audio IR was not found for {}", resource.name))
+        })?;
+    let media = node_media_descriptor(&compiled.program, node_index).ok_or_else(|| {
+        AuraliaError::InvalidArgument(format!("Media IR was not found for {}", resource.name))
+    })?;
+    let mut references = Vec::new();
+    let mut stack = BTreeSet::new();
+    let node = project_node_summary(
+        compiled,
+        node_index,
+        None,
+        &mut stack,
+        &mut references,
+    );
+    let self_reference = resource_reference(compiled, resource_id);
+    references.retain(|reference| reference != &self_reference);
+    sort_references(&mut references);
+    Ok(AuthoringDocument {
+        resource_id: resource_id.to_string(),
+        name: resource.name.clone(),
+        kind: resource.kind.clone(),
+        source_path: resource.path.clone(),
+        route: Vec::new(),
+        nodes: vec![node],
+        references,
+        metadata: media_metadata(media),
+        capability_message: Some(
+            "Compiled Audio metadata is read-only; waveform peaks and non-destructive edits are not connected"
+                .into(),
+        ),
+    })
+}
+
+fn project_media_asset_document(
+    project: &EditorProject,
+    compiled: &CompileOutput,
+    resource: &ResourceSummary,
+) -> AuraliaResult<AuthoringDocument> {
+    let bytes = fs::read(project.root().join(&resource.path))?;
+    let source_sha256: [u8; 32] = Sha256::digest(bytes).into();
+    let media = compiled
+        .program
+        .media
+        .iter()
+        .find(|media| media.source_sha256 == source_sha256)
+        .ok_or_else(|| {
+            AuraliaError::InvalidArgument(format!(
+                "{} is not in the compiled media closure",
+                resource.path
+            ))
+        })?;
+    let detail = media_detail(media);
+    Ok(AuthoringDocument {
+        resource_id: media.resource_id.to_string(),
+        name: resource.name.clone(),
+        kind: "audio_asset".into(),
+        source_path: resource.path.clone(),
+        route: Vec::new(),
+        nodes: vec![AuthoringNodeSummary {
+            id: format!("media:{}", media.resource_id),
+            kind: "AudioSource".into(),
+            label: resource.name.clone(),
+            detail: Some(detail),
+            weight: None,
+            children: Vec::new(),
+        }],
+        references: Vec::new(),
+        metadata: media_metadata(media),
+        capability_message: Some(
+            "Compiled Asset metadata is read-only; waveform peaks and import operations are not connected"
+                .into(),
+        ),
+    })
+}
+
+fn project_timeline_document(
+    compiled: &CompileOutput,
+    resource: &ResourceSummary,
+    resource_id: ResourceId,
+) -> AuraliaResult<AuthoringDocument> {
+    let timeline_index = compiled
+        .program
+        .timelines
+        .iter()
+        .position(|timeline| timeline.resource_id == resource_id)
+        .map(|index| TimelineIndex(index as u32))
+        .ok_or_else(|| {
+            AuraliaError::InvalidArgument(format!(
+                "Timeline IR was not found for {}",
+                resource.name
+            ))
+        })?;
+    let timeline = &compiled.program.timelines[timeline_index.0 as usize];
+    let mut references = Vec::new();
+    let mut stack = BTreeSet::new();
+    let root = project_timeline_summary(
+        compiled,
+        timeline_index,
+        None,
+        &mut stack,
+        &mut references,
+    );
+    sort_references(&mut references);
+    Ok(AuthoringDocument {
+        resource_id: resource_id.to_string(),
+        name: resource.name.clone(),
+        kind: resource.kind.clone(),
+        source_path: resource.path.clone(),
+        route: Vec::new(),
+        nodes: vec![root],
+        references,
+        metadata: timeline_metadata(timeline),
+        capability_message: Some(
+            "Compiled Timeline projection is read-only; typed Timeline mutations are not connected"
+                .into(),
+        ),
+    })
+}
+
+fn project_node_summary(
+    compiled: &CompileOutput,
+    index: NodeIndex,
+    weight: Option<f32>,
+    stack: &mut BTreeSet<u32>,
+    references: &mut Vec<String>,
+) -> AuthoringNodeSummary {
+    let Some(node_offset) = index.as_usize() else {
+        return missing_node_summary(index, weight, "Invalid node reference");
+    };
+    let Some(node) = compiled.program.nodes.get(node_offset) else {
+        return missing_node_summary(index, weight, "Node index is outside the compiled IR");
+    };
+    let id = format!(
+        "node:{}:{}",
+        index.0,
+        encode_hex_bytes(&node.stable_identity)
+    );
+    if !stack.insert(index.0) {
+        return AuthoringNodeSummary {
+            id,
+            kind: "Cycle".into(),
+            label: "Cyclic node reference".into(),
+            detail: Some(format!("NodeIndex {} was visited recursively", index.0)),
+            weight,
+            children: Vec::new(),
+        };
+    }
+    let mut children = Vec::new();
+    let (label, detail) = match &node.payload {
+        NodePayload::AudioSource {
+            media,
+            start_source_sample,
+            end_source_sample,
+            loop_start,
+            loop_end,
+        } => {
+            let authored_id = ResourceId(node.stable_identity);
+            let label = resource_label(compiled, authored_id);
+            references.push(resource_reference(compiled, authored_id));
+            let detail = compiled
+                .program
+                .media
+                .get(media.as_usize().unwrap_or(usize::MAX))
+                .map(|descriptor| {
+                    references.push(resource_reference(compiled, descriptor.resource_id));
+                    format!(
+                        "{} · source {}..{} · loop {}..{}",
+                        media_detail(descriptor),
+                        start_source_sample,
+                        end_source_sample.map_or_else(|| "end".into(), |value| value.to_string()),
+                        loop_start.map_or_else(|| "none".into(), |value| value.to_string()),
+                        loop_end.map_or_else(|| "none".into(), |value| value.to_string())
+                    )
+                })
+                .unwrap_or_else(|| format!("Missing MediaDescriptorIndex {}", media.0));
+            (label, Some(detail))
+        }
+        NodePayload::ExternalSource {
+            slot,
+            missing_policy,
+            timeout,
+            fallback,
+        } => {
+            references.push(resource_reference(compiled, *slot));
+            if fallback.is_valid() {
+                children.push(project_node_summary(
+                    compiled, *fallback, None, stack, references,
+                ));
+            }
+            (
+                resource_label(compiled, *slot),
+                Some(format!(
+                    "External source · {:?} · timeout {} ticks",
+                    missing_policy, timeout.0
+                )),
+            )
+        }
+        NodePayload::Random {
+            mode,
+            children: child_indices,
+            weights,
+            avoid_last,
+        } => {
+            let total_weight = weights.iter().copied().sum::<f32>();
+            for (child_offset, child) in child_indices.iter().enumerate() {
+                let normalized_weight = weights.get(child_offset).copied().map(|weight| {
+                    if total_weight > 0.0 {
+                        weight / total_weight
+                    } else {
+                        0.0
+                    }
+                });
+                let mut child_summary = project_node_summary(
+                    compiled,
+                    *child,
+                    normalized_weight,
+                    stack,
+                    references,
+                );
+                child_summary.id = format!("{id}:choice:{child_offset}:{}", child_summary.id);
+                children.push(child_summary);
+            }
+            (
+                "Random".into(),
+                Some(format!(
+                    "{:?} · {} choices · avoid last {}",
+                    mode,
+                    child_indices.len(),
+                    avoid_last
+                )),
+            )
+        }
+        NodePayload::Sequence {
+            children: child_indices,
+        } => {
+            for (child_offset, child) in child_indices.iter().enumerate() {
+                let mut child_summary = project_node_summary(
+                    compiled, *child, None, stack, references,
+                );
+                child_summary.id = format!("{id}:step:{child_offset}:{}", child_summary.id);
+                children.push(child_summary);
+            }
+            (
+                "Sequence".into(),
+                Some(format!("{} ordered children", child_indices.len())),
+            )
+        }
+        NodePayload::Layer {
+            children: child_indices,
+        } => {
+            for (child_offset, child) in child_indices.iter().enumerate() {
+                let mut child_summary = project_node_summary(
+                    compiled, *child, None, stack, references,
+                );
+                child_summary.id = format!("{id}:layer:{child_offset}:{}", child_summary.id);
+                children.push(child_summary);
+            }
+            (
+                "Layer".into(),
+                Some(format!("{} simultaneous children", child_indices.len())),
+            )
+        }
+        NodePayload::Switch {
+            control,
+            cases,
+            default,
+        } => {
+            references.push(resource_reference(compiled, *control));
+            let control_definition = compiled
+                .program
+                .controls
+                .iter()
+                .find(|definition| definition.resource_id == *control);
+            for (case_offset, (case_value, child)) in cases.iter().enumerate() {
+                let case_label = control_definition
+                    .and_then(|definition| definition.enum_values.get(*case_value as usize))
+                    .cloned()
+                    .unwrap_or_else(|| case_value.to_string());
+                children.push(AuthoringNodeSummary {
+                    id: format!("{id}:case:{case_offset}:{case_value}"),
+                    kind: "SwitchCase".into(),
+                    label: case_label,
+                    detail: Some(format!("Enum value {case_value}")),
+                    weight: None,
+                    children: vec![project_node_summary(
+                        compiled, *child, None, stack, references,
+                    )],
+                });
+            }
+            if default.is_valid() && !cases.iter().any(|(_, child)| child == default) {
+                children.push(AuthoringNodeSummary {
+                    id: format!("{id}:default"),
+                    kind: "SwitchDefault".into(),
+                    label: "Default".into(),
+                    detail: None,
+                    weight: None,
+                    children: vec![project_node_summary(
+                        compiled, *default, None, stack, references,
+                    )],
+                });
+            }
+            (
+                format!("Switch · {}", resource_label(compiled, *control)),
+                Some(format!("{} cases", cases.len())),
+            )
+        }
+        NodePayload::Blend1D {
+            parameter,
+            curve,
+            release,
+            points,
+        } => {
+            references.push(resource_reference(compiled, *parameter));
+            for (point, child) in points {
+                children.push(AuthoringNodeSummary {
+                    id: format!("{id}:point:{}", point.to_bits()),
+                    kind: "BlendPoint".into(),
+                    label: format!("Input {point}"),
+                    detail: None,
+                    weight: None,
+                    children: vec![project_node_summary(
+                        compiled, *child, None, stack, references,
+                    )],
+                });
+            }
+            (
+                format!("Blend · {}", resource_label(compiled, *parameter)),
+                Some(format!(
+                    "{:?} · release {} ticks · {} points",
+                    curve,
+                    release.0,
+                    points.len()
+                )),
+            )
+        }
+        NodePayload::Timeline { timeline } => {
+            if timeline.is_valid() {
+                children.push(project_timeline_summary(
+                    compiled, *timeline, None, stack, references,
+                ));
+            }
+            let label = compiled
+                .program
+                .timelines
+                .get(timeline.as_usize().unwrap_or(usize::MAX))
+                .map(|value| resource_label(compiled, value.resource_id))
+                .unwrap_or_else(|| format!("TimelineIndex {}", timeline.0));
+            if let Some(value) = compiled
+                .program
+                .timelines
+                .get(timeline.as_usize().unwrap_or(usize::MAX))
+            {
+                references.push(resource_reference(compiled, value.resource_id));
+            }
+            (label, Some("Timeline playback".into()))
+        }
+        NodePayload::Instrument { plugin } => {
+            references.push(resource_reference(compiled, *plugin));
+            (
+                resource_label(compiled, *plugin),
+                Some("WebCLAP instrument".into()),
+            )
+        }
+        NodePayload::Generator { plugin } => {
+            references.push(resource_reference(compiled, *plugin));
+            (
+                resource_label(compiled, *plugin),
+                Some("WebCLAP generator".into()),
+            )
+        }
+        NodePayload::Reference { target } => {
+            references.push(resource_reference(compiled, *target));
+            let target_node = compiled
+                .program
+                .events
+                .iter()
+                .find(|event| event.resource_id == *target)
+                .map(|event| event.root)
+                .or_else(|| {
+                    compiled
+                        .program
+                        .nodes
+                        .iter()
+                        .position(|node| node.stable_identity == (*target).0)
+                        .map(|offset| NodeIndex(offset as u32))
+                });
+            if let Some(target_node) = target_node.filter(|target_node| *target_node != index) {
+                children.push(project_node_summary(
+                    compiled,
+                    target_node,
+                    None,
+                    stack,
+                    references,
+                ));
+            }
+            (
+                resource_label(compiled, *target),
+                Some("Resource reference".into()),
+            )
+        }
+        NodePayload::Scatter {
+            source,
+            max_simultaneous,
+        } => {
+            children.push(project_node_summary(
+                compiled, *source, None, stack, references,
+            ));
+            (
+                "Scatter".into(),
+                Some(format!("Maximum {} simultaneous voices", max_simultaneous)),
+            )
+        }
+    };
+    stack.remove(&index.0);
+    AuthoringNodeSummary {
+        id,
+        kind: format!("{:?}", node.kind),
+        label,
+        detail,
+        weight,
+        children,
+    }
+}
+
+fn missing_node_summary(
+    index: NodeIndex,
+    weight: Option<f32>,
+    detail: impl Into<String>,
+) -> AuthoringNodeSummary {
+    AuthoringNodeSummary {
+        id: format!("node:{}", index.0),
+        kind: "Missing".into(),
+        label: "Missing compiled node".into(),
+        detail: Some(detail.into()),
+        weight,
+        children: Vec::new(),
+    }
+}
+
+fn project_timeline_summary(
+    compiled: &CompileOutput,
+    timeline_index: TimelineIndex,
+    weight: Option<f32>,
+    stack: &mut BTreeSet<u32>,
+    references: &mut Vec<String>,
+) -> AuthoringNodeSummary {
+    let Some(timeline) = compiled
+        .program
+        .timelines
+        .get(timeline_index.as_usize().unwrap_or(usize::MAX))
+    else {
+        return AuthoringNodeSummary {
+            id: format!("timeline:{}", timeline_index.0),
+            kind: "Missing".into(),
+            label: "Missing Timeline".into(),
+            detail: Some("Timeline index is outside the compiled IR".into()),
+            weight,
+            children: Vec::new(),
+        };
+    };
+    let id = format!("timeline:{}", timeline.resource_id);
+    let mut children = timeline
+        .tempo
+        .iter()
+        .enumerate()
+        .map(|(index, tempo)| AuthoringNodeSummary {
+            id: format!("{id}:tempo:{index}"),
+            kind: "TempoSegment".into(),
+            label: format!("{} BPM", tempo.bpm),
+            detail: Some(format!(
+                "Start {} ticks · {}/{}",
+                tempo.start.0, tempo.numerator, tempo.denominator
+            )),
+            weight: None,
+            children: Vec::new(),
+        })
+        .collect::<Vec<_>>();
+    for item in &timeline.items {
+        let item_id = format!("{id}:item:{}", item.insertion_serial);
+        let item_detail = format!(
+            "Track {} · start {} ticks · duration {} ticks",
+            item.track, item.start.0, item.duration.0
+        );
+        children.push(match &item.kind {
+            TimelineItemKind::Play(node) => AuthoringNodeSummary {
+                id: item_id,
+                kind: "TimelinePlay".into(),
+                label: "Play".into(),
+                detail: Some(item_detail),
+                weight: None,
+                children: vec![project_node_summary(
+                    compiled, *node, None, stack, references,
+                )],
+            },
+            TimelineItemKind::Marker(marker) => AuthoringNodeSummary {
+                id: item_id,
+                kind: "Marker".into(),
+                label: format!("Marker {marker}"),
+                detail: Some(item_detail),
+                weight: None,
+                children: Vec::new(),
+            },
+            TimelineItemKind::Action(action) => {
+                let (label, action_detail) = action_summary(compiled, action, references);
+                AuthoringNodeSummary {
+                    id: item_id,
+                    kind: "Action".into(),
+                    label,
+                    detail: Some(format!("{item_detail} · {action_detail}")),
+                    weight: None,
+                    children: Vec::new(),
+                }
+            }
+        });
+    }
+    AuthoringNodeSummary {
+        id,
+        kind: "Timeline".into(),
+        label: resource_label(compiled, timeline.resource_id),
+        detail: Some(format!(
+            "{} items · {} tempo segments",
+            timeline.items.len(),
+            timeline.tempo.len()
+        )),
+        weight,
+        children,
+    }
+}
+
+fn action_summary(
+    compiled: &CompileOutput,
+    action: &Action,
+    references: &mut Vec<String>,
+) -> (String, String) {
+    match action {
+        Action::Play(target) => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Play {}", resource_label(compiled, *target)),
+                "Event action".into(),
+            )
+        }
+        Action::Stop { target, fade } => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Stop {}", resource_label(compiled, *target)),
+                format!("Fade {} ticks", fade.0),
+            )
+        }
+        Action::Pause(target) => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Pause {}", resource_label(compiled, *target)),
+                "Event action".into(),
+            )
+        }
+        Action::Resume(target) => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Resume {}", resource_label(compiled, *target)),
+                "Event action".into(),
+            )
+        }
+        Action::SetParameter { target, value } => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Set {}", resource_label(compiled, *target)),
+                format!("Value {value}"),
+            )
+        }
+        Action::RampParameter {
+            target,
+            value,
+            duration,
+        } => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Ramp {}", resource_label(compiled, *target)),
+                format!("Value {value} over {} ticks", duration.0),
+            )
+        }
+        Action::SetState { target, value } => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Set State {}", resource_label(compiled, *target)),
+                format!("Enum value {value}"),
+            )
+        }
+        Action::SetSwitch { target, value } => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Set Switch {}", resource_label(compiled, *target)),
+                format!("Enum value {value}"),
+            )
+        }
+        Action::ApplySnapshot {
+            target,
+            weight,
+            fade,
+        } => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Apply {}", resource_label(compiled, *target)),
+                format!("Weight {weight} · fade {} ticks", fade.0),
+            )
+        }
+        Action::ReleaseSnapshot { target, fade } => {
+            references.push(resource_reference(compiled, *target));
+            (
+                format!("Release {}", resource_label(compiled, *target)),
+                format!("Fade {} ticks", fade.0),
+            )
+        }
+        Action::EmitCallback(callback) => {
+            (format!("Callback {callback}"), "Emit callback".into())
+        }
+        Action::Trigger(trigger) => (format!("Trigger {trigger}"), "Emit trigger".into()),
+    }
+}
+
+fn node_media_descriptor(
+    program: &Program,
+    node_index: NodeIndex,
+) -> Option<&crate::ir::MediaDescriptor> {
+    let node = program.nodes.get(node_index.as_usize()?)?;
+    let NodePayload::AudioSource { media, .. } = &node.payload else {
+        return None;
+    };
+    program.media.get(media.as_usize()?)
+}
+
+fn media_metadata(media: &crate::ir::MediaDescriptor) -> BTreeMap<String, Value> {
+    let mut metadata = BTreeMap::new();
+    metadata.insert("sample_rate".into(), Value::from(media.sample_rate));
+    metadata.insert("channels".into(), Value::from(media.channels));
+    metadata.insert("frame_count".into(), Value::from(media.decoded_frames));
+    metadata.insert("decoded_frames".into(), Value::from(media.decoded_frames));
+    metadata.insert(
+        "duration_samples".into(),
+        Value::from(media.decoded_frames),
+    );
+    metadata.insert(
+        "duration_seconds".into(),
+        if media.sample_rate == 0 {
+            Value::Null
+        } else {
+            json!(media.decoded_frames as f64 / f64::from(media.sample_rate))
+        },
+    );
+    metadata.insert("loop_start".into(), json!(media.loop_start));
+    metadata.insert("loop_end".into(), json!(media.loop_end));
+    metadata.insert("class".into(), json!(format!("{:?}", media.class)));
+    metadata.insert(
+        "residency".into(),
+        json!(format!("{:?}", media.residency)),
+    );
+    metadata.insert(
+        "prefetch_ticks".into(),
+        Value::from(media.prefetch.0),
+    );
+    metadata.insert(
+        "encoding".into(),
+        json!(format!("{:?}", media.encoding)),
+    );
+    metadata.insert(
+        "source_sha256".into(),
+        Value::String(encode_hex_bytes(&media.source_sha256)),
+    );
+    metadata
+}
+
+fn media_detail(media: &crate::ir::MediaDescriptor) -> String {
+    format!(
+        "{} Hz · {} ch · {} frames · {:?}/{:?}",
+        media.sample_rate,
+        media.channels,
+        media.decoded_frames,
+        media.class,
+        media.residency
+    )
+}
+
+fn timeline_metadata(timeline: &crate::ir::Timeline) -> BTreeMap<String, Value> {
+    let mut metadata = BTreeMap::new();
+    let duration = timeline
+        .items
+        .iter()
+        .map(|item| item.start.0.saturating_add(item.duration.0))
+        .max()
+        .unwrap_or(0);
+    let track_count = timeline
+        .items
+        .iter()
+        .map(|item| item.track)
+        .collect::<BTreeSet<_>>()
+        .len();
+    metadata.insert("item_count".into(), Value::from(timeline.items.len() as u64));
+    metadata.insert("track_count".into(), Value::from(track_count as u64));
+    metadata.insert("duration_ticks".into(), Value::from(duration));
+    metadata.insert(
+        "tempo_segment_count".into(),
+        Value::from(timeline.tempo.len() as u64),
+    );
+    metadata.insert("flags".into(), Value::from(timeline.flags));
+    if let Some(tempo) = timeline.tempo.first() {
+        metadata.insert("tempo_bpm".into(), json!(tempo.bpm));
+        metadata.insert(
+            "time_signature".into(),
+            Value::String(format!("{}/{}", tempo.numerator, tempo.denominator)),
+        );
+    }
+    metadata.insert(
+        "tempo".into(),
+        Value::Array(
+            timeline
+                .tempo
+                .iter()
+                .map(|tempo| {
+                    json!({
+                        "start_ticks": tempo.start.0,
+                        "bpm": tempo.bpm,
+                        "numerator": tempo.numerator,
+                        "denominator": tempo.denominator,
+                    })
+                })
+                .collect(),
+        ),
+    );
+    metadata
+}
+
+fn bus_route(program: &Program, mut index: BusIndex) -> Vec<String> {
+    let mut route = Vec::new();
+    let mut visited = BTreeSet::new();
+    while let Some(offset) = index.as_usize() {
+        if !visited.insert(index.0) {
+            break;
+        }
+        let Some(bus) = program.buses.get(offset) else {
+            break;
+        };
+        route.push(bus.name.clone());
+        index = bus.parent;
+    }
+    route.reverse();
+    route
+}
+
+fn resource_label(compiled: &CompileOutput, resource_id: ResourceId) -> String {
+    if let Some(presentation) = compiled
+        .program
+        .presentation
+        .iter()
+        .find(|entry| entry.resource_id == resource_id)
+    {
+        return presentation.display_name.clone();
+    }
+    if let Some(span) = compiled.source_spans.get(&resource_id) {
+        return span.display.clone();
+    }
+    if let Some(event) = compiled
+        .program
+        .events
+        .iter()
+        .find(|event| event.resource_id == resource_id)
+    {
+        return event.name.clone();
+    }
+    if let Some(control) = compiled
+        .program
+        .controls
+        .iter()
+        .find(|control| control.resource_id == resource_id)
+    {
+        return control.name.clone();
+    }
+    if let Some(bus) = compiled
+        .program
+        .buses
+        .iter()
+        .find(|bus| bus.resource_id == resource_id)
+    {
+        return bus.name.clone();
+    }
+    if let Some(category) = compiled
+        .program
+        .categories
+        .iter()
+        .find(|category| category.resource_id == resource_id)
+    {
+        return category.name.clone();
+    }
+    if let Some(snapshot) = compiled
+        .program
+        .snapshots
+        .iter()
+        .find(|snapshot| snapshot.resource_id == resource_id)
+    {
+        return snapshot.name.clone();
+    }
+    if let Some(plugin) = compiled
+        .program
+        .plugins
+        .iter()
+        .find(|plugin| plugin.resource_id == resource_id)
+    {
+        return plugin.name.clone();
+    }
+    if let Some((media_index, _)) = compiled
+        .program
+        .media
+        .iter()
+        .enumerate()
+        .find(|(_, media)| media.resource_id == resource_id)
+    {
+        if let Some(node) = compiled.program.nodes.iter().find(|node| {
+            matches!(
+                &node.payload,
+                NodePayload::AudioSource { media, .. } if media.0 as usize == media_index
+            )
+        }) {
+            let authored_id = ResourceId(node.stable_identity);
+            if authored_id != resource_id {
+                return resource_label(compiled, authored_id);
+            }
+        }
+    }
+    resource_id.to_string()
+}
+
+fn resource_reference(compiled: &CompileOutput, resource_id: ResourceId) -> String {
+    let kind = if compiled
+        .program
+        .events
+        .iter()
+        .any(|event| event.resource_id == resource_id)
+    {
+        "event"
+    } else if let Some(control) = compiled
+        .program
+        .controls
+        .iter()
+        .find(|control| control.resource_id == resource_id)
+    {
+        match control.kind {
+            ControlKind::Parameter => "parameter",
+            ControlKind::State => "state",
+            ControlKind::Switch => "switch",
+        }
+    } else if compiled
+        .program
+        .buses
+        .iter()
+        .any(|bus| bus.resource_id == resource_id)
+    {
+        "bus"
+    } else if compiled
+        .program
+        .categories
+        .iter()
+        .any(|category| category.resource_id == resource_id)
+    {
+        "category"
+    } else if compiled
+        .program
+        .snapshots
+        .iter()
+        .any(|snapshot| snapshot.resource_id == resource_id)
+    {
+        "snapshot"
+    } else if compiled
+        .program
+        .timelines
+        .iter()
+        .any(|timeline| timeline.resource_id == resource_id)
+    {
+        "timeline"
+    } else if compiled
+        .program
+        .plugins
+        .iter()
+        .any(|plugin| plugin.resource_id == resource_id)
+    {
+        "plugin"
+    } else if compiled
+        .program
+        .media
+        .iter()
+        .any(|media| media.resource_id == resource_id)
+    {
+        "media"
+    } else if let Some(node) = compiled
+        .program
+        .nodes
+        .iter()
+        .find(|node| node.stable_identity == resource_id.0)
+    {
+        match &node.payload {
+            NodePayload::AudioSource { .. } => "audio",
+            NodePayload::Instrument { .. } => "instrument",
+            NodePayload::Generator { .. } => "generator",
+            _ => "resource",
+        }
+    } else {
+        "resource"
+    };
+    format!("{kind}:{}", resource_label(compiled, resource_id))
+}
+
+fn sort_references(references: &mut Vec<String>) {
+    references.sort();
+    references.dedup();
+}
+
+fn count_projected_nodes(node: &AuthoringNodeSummary) -> usize {
+    1 + node
+        .children
+        .iter()
+        .map(count_projected_nodes)
+        .sum::<usize>()
+}
+
+fn encode_hex_bytes(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn extract_local_properties(source: &str, kind: &str, name: &str) -> BTreeMap<String, Value> {
@@ -3495,6 +4633,7 @@ mod tests {
             midi_document: None,
             localization: vec![],
             properties: BTreeMap::new(),
+            authoring_document: None,
             preview: PreviewState {
                 playing: false,
                 position_samples: 0,
@@ -3543,6 +4682,146 @@ mod tests {
         )
         .unwrap();
         assert_eq!(snapshot.midi_notes[0].start_tick, 0);
+    }
+
+    #[test]
+    fn selected_authoring_document_projects_compiled_event_audio_asset_and_timeline_ir() {
+        let temporary = tempfile::tempdir().unwrap();
+        let created = crate::scaffold::create_project(temporary.path(), "AuthoringProjection")
+            .unwrap();
+        let content_path = created.root.join("audio/content/main.aur");
+        let mut content = fs::read_to_string(&content_path).unwrap();
+        content.push_str(
+            r#"
+@id("01900000-0000-7000-8000-00000000f001")
+timeline DemoTimeline {
+  tempo 132;
+  time_signature 4/4;
+  track Main {
+    play DemoTone at 0ms duration 100ms;
+    marker "hit" at 100ms;
+  }
+}
+@id("01900000-0000-7000-8000-00000000f002")
+event ProjectionTree {
+  root sequence {
+    random {
+      play DemoTone weight 1;
+      play DemoTone weight 3;
+    };
+    timeline DemoTimeline;
+  };
+}
+folder ProjectionFolder {
+  @id("01900000-0000-7000-8000-00000000f003")
+  audio NestedTone "demo.wav";
+}
+"#,
+        );
+        fs::write(&content_path, content).unwrap();
+        let project = EditorProject::open(&created.root).unwrap();
+        let bundles = BTreeMap::new();
+        let mut snapshot = build_snapshot(
+            &project,
+            &bundles,
+            "http://127.0.0.1:1",
+            "projection-session",
+            true,
+        )
+        .unwrap();
+
+        let event = snapshot
+            .resources
+            .iter()
+            .flat_map(|section| &section.children)
+            .find(|resource| resource.name == "ProjectionTree")
+            .unwrap()
+            .clone();
+        snapshot.selected_resource = Some(event.id);
+        hydrate_selected_resource(&project, &mut snapshot);
+        let document = snapshot.authoring_document.as_ref().unwrap();
+        assert_eq!(document.kind, "event");
+        assert_eq!(document.route, vec!["Master".to_string()]);
+        assert_eq!(document.nodes[0].kind, "Sequence");
+        let random = document.nodes[0]
+            .children
+            .iter()
+            .find(|node| node.kind == "Random")
+            .unwrap();
+        assert_eq!(random.children[0].weight, Some(0.25));
+        assert_eq!(random.children[1].weight, Some(0.75));
+        assert_ne!(random.children[0].id, random.children[1].id);
+        assert!(
+            document.nodes[0]
+                .children
+                .iter()
+                .any(|node| node.kind == "Timeline")
+        );
+        assert!(
+            document
+                .references
+                .iter()
+                .any(|reference| reference.starts_with("media:"))
+        );
+        assert_eq!(document.metadata["output_bus"], json!("Master"));
+
+        let audio = snapshot
+            .resources
+            .iter()
+            .flat_map(|section| &section.children)
+            .find(|resource| resource.name == "NestedTone")
+            .unwrap()
+            .clone();
+        snapshot.selected_resource = Some(audio.id);
+        hydrate_selected_resource(&project, &mut snapshot);
+        let document = snapshot.authoring_document.as_ref().unwrap();
+        assert_eq!(document.kind, "audio");
+        assert_eq!(document.metadata["sample_rate"], json!(48_000));
+        assert_eq!(document.metadata["channels"], json!(1));
+
+        let asset = snapshot
+            .resources
+            .iter()
+            .flat_map(|section| &section.children)
+            .find(|resource| resource.name == "demo.wav")
+            .unwrap()
+            .clone();
+        snapshot.selected_resource = Some(asset.id);
+        hydrate_selected_resource(&project, &mut snapshot);
+        let document = snapshot.authoring_document.as_ref().unwrap();
+        assert_eq!(document.kind, "audio_asset");
+        assert_eq!(document.metadata["decoded_frames"], json!(12_000));
+
+        let timeline = snapshot
+            .resources
+            .iter()
+            .flat_map(|section| &section.children)
+            .find(|resource| resource.name == "DemoTimeline")
+            .unwrap()
+            .clone();
+        snapshot.selected_resource = Some(timeline.id);
+        hydrate_selected_resource(&project, &mut snapshot);
+        let document = snapshot.authoring_document.as_ref().unwrap();
+        assert_eq!(document.kind, "timeline");
+        assert_eq!(document.metadata["item_count"], json!(2));
+        assert_eq!(document.metadata["tempo_segment_count"], json!(1));
+        assert!(
+            document.nodes[0]
+                .children
+                .iter()
+                .any(|node| node.kind == "TimelinePlay")
+        );
+
+        fs::write(&content_path, "this is not an Auralia source file").unwrap();
+        hydrate_selected_resource(&project, &mut snapshot);
+        let document = snapshot.authoring_document.as_ref().unwrap();
+        assert!(document.nodes.is_empty());
+        assert!(
+            document
+                .capability_message
+                .as_deref()
+                .is_some_and(|message| message.contains("projection is unavailable"))
+        );
     }
 
     #[test]

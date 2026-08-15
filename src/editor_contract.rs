@@ -2,11 +2,11 @@
 
 use crate::{
     editor_host::{
-        ArtifactEvidence, ArtifactResourceEvidence, AutomationSessionFile, BuildJob, BuildRequest,
-        CapabilityDescriptor, CommandResult, CreateProjectRequest, EditorCommand, EditorSnapshot,
-        LocalizationDescriptor, MidiNote, OpenProjectRequest, PluginDescriptor,
-        PluginParameterDescriptor, PreviewState, ProfilerFrame, ProjectLifecycleResponse,
-        ResourceSummary, TransactionRequest,
+        ArtifactEvidence, ArtifactResourceEvidence, AuthoringDocument, AuthoringNodeSummary,
+        AutomationSessionFile, BuildJob, BuildRequest, CapabilityDescriptor, CommandResult,
+        CreateProjectRequest, EditorCommand, EditorSnapshot, LocalizationDescriptor, MidiNote,
+        OpenProjectRequest, PluginDescriptor, PluginParameterDescriptor, PreviewState,
+        ProfilerFrame, ProjectLifecycleResponse, ResourceSummary, TransactionRequest,
     },
     editor_revision::RevisionVector,
     lsp::{LspDiagnostic, SourceLocation},
@@ -36,6 +36,8 @@ export type JsonValue = null | boolean | number | string | JsonValue[] | { [key:
     declaration!(SemanticSourceDiff);
     declaration!(RevisionVector);
     declaration!(ResourceSummary);
+    declaration!(AuthoringNodeSummary);
+    declaration!(AuthoringDocument);
     declaration!(MidiNote);
     declaration!(PreviewState);
     declaration!(ProfilerFrame);
@@ -69,6 +71,8 @@ pub fn json_schema() -> Value {
         }};
     }
     schema!(EditorSnapshot);
+    schema!(AuthoringNodeSummary);
+    schema!(AuthoringDocument);
     schema!(EditorCommand);
     schema!(TransactionRequest);
     schema!(CommandResult);

@@ -1,5 +1,144 @@
 {
   "contracts": {
+    "AuthoringDocument": {
+      "$defs": {
+        "AuthoringNodeSummary": {
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/$defs/AuthoringNodeSummary"
+              },
+              "type": "array"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "weight": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label",
+            "children"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "capability_message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/AuthoringNodeSummary"
+          },
+          "type": "array"
+        },
+        "references": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resource_id": {
+          "type": "string"
+        },
+        "route": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "source_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource_id",
+        "name",
+        "kind",
+        "source_path",
+        "route",
+        "nodes",
+        "references",
+        "metadata"
+      ],
+      "title": "AuthoringDocument",
+      "type": "object"
+    },
+    "AuthoringNodeSummary": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#"
+          },
+          "type": "array"
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "weight": {
+          "format": "float",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "children"
+      ],
+      "title": "AuthoringNodeSummary",
+      "type": "object"
+    },
     "AutomationSessionFile": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -385,6 +524,100 @@
           ],
           "type": "object"
         },
+        "AuthoringDocument": {
+          "properties": {
+            "capability_message": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string"
+            },
+            "metadata": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "name": {
+              "type": "string"
+            },
+            "nodes": {
+              "items": {
+                "$ref": "#/$defs/AuthoringNodeSummary"
+              },
+              "type": "array"
+            },
+            "references": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "route": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "source_path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "name",
+            "kind",
+            "source_path",
+            "route",
+            "nodes",
+            "references",
+            "metadata"
+          ],
+          "type": "object"
+        },
+        "AuthoringNodeSummary": {
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/$defs/AuthoringNodeSummary"
+              },
+              "type": "array"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "weight": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label",
+            "children"
+          ],
+          "type": "object"
+        },
         "BuildJob": {
           "properties": {
             "artifact": {
@@ -498,6 +731,16 @@
           "properties": {
             "api_version": {
               "type": "string"
+            },
+            "authoring_document": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AuthoringDocument"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "build_jobs": {
               "items": {
@@ -1738,6 +1981,100 @@
           ],
           "type": "object"
         },
+        "AuthoringDocument": {
+          "properties": {
+            "capability_message": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string"
+            },
+            "metadata": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "name": {
+              "type": "string"
+            },
+            "nodes": {
+              "items": {
+                "$ref": "#/$defs/AuthoringNodeSummary"
+              },
+              "type": "array"
+            },
+            "references": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "route": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "source_path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "name",
+            "kind",
+            "source_path",
+            "route",
+            "nodes",
+            "references",
+            "metadata"
+          ],
+          "type": "object"
+        },
+        "AuthoringNodeSummary": {
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/$defs/AuthoringNodeSummary"
+              },
+              "type": "array"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "weight": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label",
+            "children"
+          ],
+          "type": "object"
+        },
         "BuildJob": {
           "properties": {
             "artifact": {
@@ -2236,6 +2573,16 @@
         "api_version": {
           "type": "string"
         },
+        "authoring_document": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuthoringDocument"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "build_jobs": {
           "items": {
             "$ref": "#/$defs/BuildJob"
@@ -2461,6 +2808,100 @@
           ],
           "type": "object"
         },
+        "AuthoringDocument": {
+          "properties": {
+            "capability_message": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string"
+            },
+            "metadata": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "name": {
+              "type": "string"
+            },
+            "nodes": {
+              "items": {
+                "$ref": "#/$defs/AuthoringNodeSummary"
+              },
+              "type": "array"
+            },
+            "references": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "route": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "source_path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource_id",
+            "name",
+            "kind",
+            "source_path",
+            "route",
+            "nodes",
+            "references",
+            "metadata"
+          ],
+          "type": "object"
+        },
+        "AuthoringNodeSummary": {
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/$defs/AuthoringNodeSummary"
+              },
+              "type": "array"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "weight": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label",
+            "children"
+          ],
+          "type": "object"
+        },
         "BuildJob": {
           "properties": {
             "artifact": {
@@ -2574,6 +3015,16 @@
           "properties": {
             "api_version": {
               "type": "string"
+            },
+            "authoring_document": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AuthoringDocument"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "build_jobs": {
               "items": {

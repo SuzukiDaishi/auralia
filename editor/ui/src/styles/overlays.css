@@ -1,0 +1,462 @@
+.app-overlay,
+.palette-backdrop,
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(72px, 9vh) 24px 24px;
+  background: var(--surface-overlay);
+  backdrop-filter: blur(3px);
+}
+
+.project-menu {
+  position: fixed;
+  top: calc(var(--toolbar-height) - 3px);
+  left: 7px;
+  z-index: 80;
+  display: grid;
+  width: 276px;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-panel-alt);
+  box-shadow: var(--shadow-popup);
+}
+
+.project-menu > button {
+  display: grid;
+  min-height: 43px;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--accent-hover);
+  text-align: left;
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
+.project-menu > button:hover {
+  border-color: var(--border-default);
+  background: var(--surface-hover);
+}
+
+.project-menu > button > span {
+  min-width: 0;
+}
+
+.project-menu strong,
+.project-menu small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-menu strong {
+  color: var(--text-primary);
+  font-size: 9px;
+}
+
+.project-menu small {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 8px;
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 3px 4px;
+  background: var(--border-subtle);
+}
+
+.modal-backdrop {
+  z-index: 110;
+  align-items: center;
+  padding-top: 24px;
+}
+
+.command-palette,
+.project-dialog {
+  width: min(620px, calc(100vw - 48px));
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel-alt);
+  box-shadow: var(--shadow-popup);
+}
+
+.command-palette {
+  display: grid;
+  max-height: min(580px, calc(100vh - 110px));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.command-palette > header,
+.command-palette > label {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 13px;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-input);
+  color: var(--accent-hover);
+}
+
+.command-palette > header input,
+.command-palette > label input {
+  width: 0;
+  min-width: 0;
+  height: 45px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  box-shadow: none !important;
+}
+
+.command-palette > header kbd,
+.command-palette > label kbd {
+  flex: 0 0 auto;
+}
+
+.palette-results {
+  min-height: 0;
+  overflow: auto;
+  padding: 6px;
+  scrollbar-gutter: stable;
+}
+
+.palette-results > button {
+  display: grid;
+  width: 100%;
+  min-height: 39px;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  text-align: left;
+  grid-template-columns: 26px minmax(0, 1fr) auto auto;
+}
+
+.palette-results > button:hover,
+.palette-results > button.active {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border-default));
+  background: var(--accent-selected);
+  color: var(--text-primary);
+}
+
+.palette-results > button.disabled {
+  opacity: 0.42;
+}
+
+.palette-results > button > span:nth-child(2),
+.palette-results > button > div {
+  min-width: 0;
+}
+
+.palette-results > button strong,
+.palette-results > button small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-results > button > em {
+  color: var(--text-faint);
+  font-size: 7px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.palette-results > button > kbd {
+  min-width: 0;
+  font-size: 7px;
+}
+
+.palette-results > button strong {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.palette-results > button small {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 8px;
+}
+
+.palette-item-icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--accent-hover);
+}
+
+.palette-empty {
+  display: flex;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+.palette-empty strong {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.palette-empty span {
+  max-width: 360px;
+  margin-top: 3px;
+  font-size: 8px;
+}
+
+.command-palette > footer {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 13px;
+  padding: 0 9px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-toolbar);
+  color: var(--text-faint);
+  font-size: 8px;
+}
+
+.command-palette > footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.command-palette > footer > span:last-child {
+  margin-left: auto;
+}
+
+.command-palette > footer kbd {
+  min-height: 15px;
+  padding-inline: 3px;
+  font-size: 7px;
+  line-height: 13px;
+}
+
+.project-dialog {
+  width: min(480px, calc(100vw - 48px));
+}
+
+.project-dialog > header {
+  display: flex;
+  min-height: 55px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 11px 8px 16px;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-toolbar);
+}
+
+.project-dialog > header h2,
+.project-dialog > header h1 {
+  margin: 2px 0 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.project-dialog form {
+  padding: 15px 16px 16px;
+}
+
+.project-dialog form > label {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.project-dialog form > label input,
+.project-dialog form > label select {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  color: var(--text-primary);
+  font-weight: 400;
+}
+
+.project-dialog form > label small {
+  color: var(--text-faint);
+  font-size: 8px;
+  font-weight: 400;
+}
+
+.project-dialog form > p {
+  margin: -4px 0 12px;
+  color: var(--text-muted);
+  font-size: 8px;
+}
+
+.project-dialog form > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.app-overlay {
+  z-index: 90;
+  align-items: center;
+  padding-top: 24px;
+}
+
+.app-overlay > div,
+.app-overlay > section {
+  display: flex;
+  min-width: 190px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-panel-alt);
+  box-shadow: var(--shadow-float);
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.toast-stack {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--status-height) + 12px);
+  z-index: 130;
+  display: grid;
+  width: min(360px, calc(100vw - 24px));
+  gap: 7px;
+  pointer-events: none;
+}
+
+.toast-stack > *,
+.toast {
+  display: grid;
+  min-height: 48px;
+  align-items: start;
+  gap: 3px 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius-md);
+  background: var(--surface-panel-alt);
+  box-shadow: var(--shadow-float);
+  color: var(--text-secondary);
+  font-size: 9px;
+  pointer-events: auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.toast-stack > .success,
+.toast.success {
+  border-left-color: var(--success);
+}
+
+.toast-stack > .warning,
+.toast.warning {
+  border-left-color: var(--warning);
+}
+
+.toast-stack > .error,
+.toast.error {
+  border-left-color: var(--error);
+}
+
+.toast-stack strong,
+.toast strong {
+  color: var(--text-primary);
+  font-size: 10px;
+}
+
+.toast-stack p,
+.toast p {
+  margin: 0;
+  color: var(--text-muted);
+  grid-column: 1 / -1;
+}
+
+.toast-stack button,
+.toast button {
+  color: var(--text-muted);
+}
+
+.toast-stack button:hover,
+.toast button:hover {
+  color: var(--text-primary);
+}
+
+.error-banner {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--status-height) + 11px);
+  left: 12px;
+  z-index: 125;
+  display: grid;
+  min-height: 40px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 7px 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--error) 42%, var(--border-default));
+  border-left: 3px solid var(--error);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--error) 7%, var(--surface-panel-alt));
+  box-shadow: var(--shadow-float);
+  color: var(--error);
+  grid-template-columns: 16px auto minmax(0, 1fr) 26px;
+}
+
+.error-banner strong {
+  color: var(--text-primary);
+  font-size: 9px;
+}
+
+.error-banner > span {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.error-banner > button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.error-banner > button:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
